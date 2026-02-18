@@ -6,38 +6,34 @@
 <meta name="theme-color" content="#0a0e1a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pallet Detector">
 <title>Pallet Detector</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg:      #0a0e1a;
-  --surf:    #111827;
-  --border:  #1e2d45;
-  --green:   #22c55e;
-  --red:     #ef4444;
-  --yellow:  #facc15;
-  --cyan:    #22d3ee;
-  --white:   #f1f5f9;
-  --muted:   #64748b;
+:root{
+  --bg:#0a0e1a; --surf:#111827; --border:#1e2d45;
+  --green:#22c55e; --red:#ef4444; --yellow:#facc15;
+  --cyan:#22d3ee; --white:#f1f5f9; --muted:#64748b;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;background:var(--bg);color:var(--white);
-  font-family:'Barlow Condensed','Segoe UI',sans-serif;overflow:hidden;touch-action:none}
+  font-family:'Barlow Condensed','Segoe UI',sans-serif;overflow:hidden}
 
-.screen{position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  padding:env(safe-area-inset-top,20px) 20px env(safe-area-inset-bottom,20px);
-  transition:opacity .3s,transform .3s}
-.screen.hidden{opacity:0;pointer-events:none;transform:scale(.97)}
+/* ══ SCREEN SYSTEM ══════════════════════════════════════ */
+.screen{
+  position:absolute;inset:0;
+  display:none; /* hidden by default */
+  flex-direction:column;
+  background:var(--bg);
+}
+.screen.active{display:flex}
 
-/* ── HOME ──────────────────────────────────────────────── */
-#home{gap:20px;text-align:center;background:var(--bg)}
+/* ══ HOME ═══════════════════════════════════════════════ */
+#home{align-items:center;justify-content:center;gap:20px;text-align:center;
+  padding:env(safe-area-inset-top,20px) 20px env(safe-area-inset-bottom,20px)}
 .logo-glow{width:96px;height:96px;border-radius:22px;
   background:linear-gradient(135deg,#0f2027,#1a3a4a);
-  border:2px solid var(--cyan);display:flex;align-items:center;
-  justify-content:center;font-size:42px;
-  box-shadow:0 0 40px rgba(34,211,238,.3);
+  border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;
+  font-size:42px;box-shadow:0 0 40px rgba(34,211,238,.3);
   animation:pglow 3s ease-in-out infinite}
 @keyframes pglow{0%,100%{box-shadow:0 0 28px rgba(34,211,238,.2)}50%{box-shadow:0 0 55px rgba(34,211,238,.5)}}
 .app-title{font-size:40px;font-weight:900;letter-spacing:-1px;text-transform:uppercase;line-height:1}
@@ -45,149 +41,222 @@ html,body{width:100%;height:100%;background:var(--bg);color:var(--white);
 .app-sub{font-size:13px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
 .info-cards{display:flex;gap:8px;width:100%;max-width:360px}
 .info-card{flex:1;background:var(--surf);border:1px solid var(--border);
-  border-radius:10px;padding:11px 8px;text-align:center}
-.ic-icon{font-size:20px;margin-bottom:3px}
-.ic-val{font-size:16px;font-weight:700;color:var(--cyan)}
-.ic-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  border-radius:10px;padding:11px 6px;text-align:center}
+.ic-icon{font-size:18px;margin-bottom:2px}
+.ic-val{font-size:15px;font-weight:700;color:var(--cyan)}
+.ic-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
 .btn-primary{width:100%;max-width:360px;padding:16px;
   background:linear-gradient(135deg,#0891b2,#0e7490);
   border:none;border-radius:12px;color:#fff;font-size:17px;font-weight:700;
   letter-spacing:2px;text-transform:uppercase;cursor:pointer;
-  box-shadow:0 8px 28px rgba(8,145,178,.4);transition:transform .15s}
-.btn-primary:active{transform:scale(.97)}
+  box-shadow:0 8px 28px rgba(8,145,178,.35)}
+.btn-primary:active{opacity:.85}
 .btn-ghost{background:transparent;border:1px solid var(--border);border-radius:10px;
   padding:12px 20px;color:var(--muted);font-size:14px;cursor:pointer;
-  width:100%;max-width:360px;transition:border-color .2s,color .2s}
+  width:100%;max-width:360px}
 .btn-ghost:active{border-color:var(--cyan);color:var(--cyan)}
 
-/* ── SHARED CAM ────────────────────────────────────────── */
-.cam-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cam-canvas{position:absolute;inset:0;width:100%;height:100%}
+/* ══ CAMERA SCREENS (ROI + TEACH) ════════════════════════ */
+/* These screens are ALL black background with video behind everything */
+#step-roi,#step-empty,#step-full{
+  background:#000;position:absolute;inset:0;
+}
 
-/* ── STEP 1 ROI ────────────────────────────────────────── */
-#step-roi{background:#000;padding:0}
-.roi-ui{position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:space-between;pointer-events:none;
-  padding:env(safe-area-inset-top,40px) 14px env(safe-area-inset-bottom,22px)}
-.top-card{background:rgba(10,14,26,.9);border:1px solid var(--border);
-  border-radius:12px;padding:12px 16px;text-align:center;backdrop-filter:blur(8px)}
+/* Video fills entire screen */
+.cam-video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;z-index:1;
+  display:block;
+}
+
+/* Canvas overlays sit on top of video */
+.cam-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  z-index:2;pointer-events:none;
+}
+
+/* UI panels on top of everything - must NOT cover video area with opaque bg */
+.cam-ui{
+  position:absolute;inset:0;z-index:3;
+  display:flex;flex-direction:column;
+  justify-content:space-between;
+  padding:env(safe-area-inset-top,40px) 14px env(safe-area-inset-bottom,24px);
+  pointer-events:none; /* let touches pass through to canvas */
+}
+
+/* Only buttons and cards get pointer events */
+.cam-ui .top-card,
+.cam-ui .bottom-row{pointer-events:all}
+
+.top-card{
+  background:rgba(10,14,26,.88);border:1px solid rgba(255,255,255,.15);
+  border-radius:14px;padding:12px 16px;text-align:center;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
 .top-card h2{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
-.top-card p{font-size:11px;color:var(--muted);margin-top:3px}
-.bottom-row{display:flex;gap:10px;width:100%;pointer-events:all}
-.btn-cam{flex:1;padding:15px;border-radius:10px;font-size:14px;font-weight:700;
-  letter-spacing:1px;text-transform:uppercase;border:none;cursor:pointer;transition:transform .15s}
-.btn-cam:active{transform:scale(.96)}
+.top-card p{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+.bottom-row{display:flex;gap:10px;width:100%}
+.btn-cam{flex:1;padding:15px 8px;border-radius:12px;font-size:13px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;border:none;cursor:pointer}
+.btn-cam:active{opacity:.8;transform:scale(.97)}
 .btn-ok{background:var(--cyan);color:#000}
-.btn-ok:disabled{opacity:.35;pointer-events:none}
-.btn-cancel{background:var(--surf);color:var(--white);border:1px solid var(--border)}
-
-/* ── STEP 2 & 3 TEACH ──────────────────────────────────── */
-#step-empty,#step-full{background:#000;padding:0}
-.teach-ui{position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:space-between;
-  padding:env(safe-area-inset-top,36px) 14px env(safe-area-inset-bottom,22px)}
-.teach-card{background:rgba(10,14,26,.92);border:2px solid;border-radius:14px;
-  padding:14px 18px;text-align:center;backdrop-filter:blur(10px);width:100%}
-.teach-card.card-red{border-color:var(--red)}
-.teach-card.card-green{border-color:var(--green)}
-.teach-icon{font-size:34px;margin-bottom:5px}
-.teach-title{font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
-.teach-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
-
-/* Preview thumbnail */
-.preview-row{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
-.preview-thumb{width:72px;height:72px;border-radius:10px;border:2px solid;
-  overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;
-  font-size:10px;color:var(--muted);text-align:center}
-.preview-thumb.red{border-color:var(--red)}
-.preview-thumb.green{border-color:var(--green)}
-.preview-thumb img{width:100%;height:100%;object-fit:cover}
-.preview-info{flex:1;display:flex;flex-direction:column;gap:5px;padding-top:4px}
-.prev-status{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
-.prev-status.ok{color:var(--green)}.prev-status.wait{color:var(--muted)}
-.prev-hint{font-size:11px;color:var(--muted);line-height:1.3}
+.btn-ok:disabled{opacity:.3;pointer-events:none}
+.btn-back{background:rgba(30,45,69,.9);color:var(--white);border:1px solid var(--border)}
+.btn-red{background:var(--red);color:#fff}
+.btn-green{background:var(--green);color:#000}
 
 /* Crosshair */
-.xhair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
-.xh-ring{width:64px;height:64px;border:2px solid;border-radius:50%;
+.xhair{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  z-index:2;pointer-events:none;
+}
+.xh-ring{width:60px;height:60px;border:2px solid;border-radius:50%;
   animation:xspin 4s linear infinite}
-.xh-ring.red{border-color:var(--red)}
-.xh-ring.green{border-color:var(--green)}
 @keyframes xspin{to{transform:rotate(360deg)}}
 .xh-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
   width:6px;height:6px;border-radius:50%}
-.xh-dot.red{background:var(--red)}.xh-dot.green{background:var(--green)}
+.ring-red{border-color:var(--red)}.dot-red{background:var(--red)}
+.ring-green{border-color:var(--green)}.dot-green{background:var(--green)}
 
-/* ── STEP 4 DETECTOR ───────────────────────────────────── */
-#step-detect{background:#000;padding:0}
-.hud-top{position:absolute;top:env(safe-area-inset-top,14px);left:10px;right:10px;display:flex;gap:8px}
+/* Teach card (inside cam-ui) */
+.teach-panel{
+  background:rgba(10,14,26,.9);border:2px solid;border-radius:14px;
+  padding:14px 16px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.teach-panel.panel-red{border-color:var(--red)}
+.teach-panel.panel-green{border-color:var(--green)}
+.teach-icon{font-size:30px;margin-bottom:4px}
+.teach-title{font-size:18px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.teach-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+.preview-row{display:flex;gap:12px;margin-top:10px;align-items:center}
+.prev-thumb{width:68px;height:68px;border-radius:10px;border:2px solid;
+  overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--muted);text-align:center;line-height:1.3;background:#111}
+.prev-thumb.red{border-color:var(--red)}
+.prev-thumb.green{border-color:var(--green)}
+.prev-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.prev-info{flex:1}
+.prev-status{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.prev-status.ok{color:var(--green)}.prev-status.wait{color:var(--muted)}
+.prev-hint{font-size:10px;color:var(--muted);margin-top:3px;line-height:1.3}
+
+/* ══ DETECTOR ════════════════════════════════════════════ */
+#step-detect{background:#000;position:absolute;inset:0}
+.hud-top{position:absolute;top:env(safe-area-inset-top,14px);
+  left:10px;right:10px;display:flex;gap:8px;z-index:5}
 .hud-card{flex:1;background:rgba(10,14,26,.88);border:1px solid var(--border);
-  border-radius:10px;padding:8px 12px;backdrop-filter:blur(10px)}
+  border-radius:10px;padding:8px 12px;backdrop-filter:blur(8px)}
 .hud-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
 .hud-val{font-size:22px;font-weight:900;line-height:1.1}
 .hud-val.green{color:var(--green)}.hud-val.red{color:var(--red)}.hud-val.cyan{color:var(--cyan)}
-.hud-grid-wrap{position:absolute;background:rgba(10,14,26,.88);
-  border:1px solid var(--border);border-radius:10px;padding:8px;
-  backdrop-filter:blur(10px);bottom:calc(env(safe-area-inset-bottom,14px) + 78px);left:10px}
+.hud-grid-wrap{position:absolute;z-index:5;
+  bottom:calc(env(safe-area-inset-bottom,14px) + 80px);left:10px;
+  background:rgba(10,14,26,.88);border:1px solid var(--border);
+  border-radius:10px;padding:8px;backdrop-filter:blur(8px)}
 .hud-grid-lbl{font-size:9px;color:var(--muted);letter-spacing:1.5px;
   text-transform:uppercase;margin-bottom:5px}
 .mini-grid{display:grid;gap:3px}
 .mini-cell{width:26px;height:26px;border-radius:4px;border:2px solid;
-  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;transition:all .3s}
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;transition:all .3s}
 .mini-cell.empty{background:rgba(239,68,68,.15);border-color:var(--red);color:var(--red)}
 .mini-cell.full{background:rgba(34,197,94,.2);border-color:var(--green);color:var(--green)}
-.conf-wrap{position:absolute;bottom:calc(env(safe-area-inset-bottom,14px) + 78px);right:10px;
-  background:rgba(10,14,26,.88);border:1px solid var(--border);border-radius:10px;
-  padding:8px 10px;backdrop-filter:blur(10px);min-width:82px}
-.conf-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
-.conf-track{background:#1e293b;height:6px;border-radius:3px;overflow:hidden;margin-bottom:3px}
-.conf-fill{height:100%;border-radius:3px;transition:width .4s}
-.conf-score{font-size:10px;font-family:'Share Tech Mono',monospace;color:var(--muted)}
-.hud-bottom{position:absolute;bottom:env(safe-area-inset-bottom,14px);
+.hud-bottom{position:absolute;z-index:5;
+  bottom:env(safe-area-inset-bottom,14px);
   left:10px;right:10px;display:flex;gap:8px}
-.hud-btn{flex:1;padding:14px 4px;border-radius:10px;border:none;font-size:12px;
-  font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:transform .15s}
-.hud-btn:active{transform:scale(.95)}
-.hud-btn.b-reset{background:var(--surf);color:var(--white);border:1px solid var(--border)}
-.hud-btn.b-recal{background:rgba(250,204,21,.1);color:var(--yellow);border:1px solid rgba(250,204,21,.35)}
-.hud-btn.b-snap{background:rgba(34,211,238,.1);color:var(--cyan);border:1px solid rgba(34,211,238,.35)}
-.hud-btn.b-home{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.3);flex:.6}
+.hud-btn{flex:1;padding:14px 4px;border-radius:10px;border:none;font-size:11px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer}
+.hud-btn:active{opacity:.8;transform:scale(.96)}
+.b-reset{background:var(--surf);color:var(--white);border:1px solid var(--border)}
+.b-recal{background:rgba(250,204,21,.1);color:var(--yellow);border:1px solid rgba(250,204,21,.35)}
+.b-snap{background:rgba(34,211,238,.1);color:var(--cyan);border:1px solid rgba(34,211,238,.35)}
+.b-home{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.3);flex:.6}
 
-/* ── COMPLETE ──────────────────────────────────────────── */
-#complete-banner{position:absolute;inset:0;background:rgba(0,0,0,.78);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .5s}
-#complete-banner.show{opacity:1;pointer-events:all}
-.c-box{background:rgba(5,20,12,.97);border:2px solid var(--green);border-radius:20px;
-  padding:32px;text-align:center;width:86%;
+/* ══ COMPLETE BANNER ═════════════════════════════════════ */
+#complete-banner{position:absolute;inset:0;z-index:10;
+  background:rgba(0,0,0,.8);display:none;
+  flex-direction:column;align-items:center;justify-content:center;
+  backdrop-filter:blur(8px)}
+#complete-banner.show{display:flex}
+.c-box{background:rgba(5,20,12,.97);border:2px solid var(--green);
+  border-radius:20px;padding:32px;text-align:center;width:86%;
   box-shadow:0 0 60px rgba(34,197,94,.4);animation:scIn .4s ease}
 @keyframes scIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-.c-stars{font-size:26px;letter-spacing:8px;color:var(--green);animation:blnk 1s step-end infinite}
+.c-stars{font-size:24px;letter-spacing:6px;color:var(--green);animation:blnk 1s step-end infinite}
 @keyframes blnk{50%{opacity:.3}}
 .c-title{font-size:34px;font-weight:900;color:var(--green);text-transform:uppercase;
   letter-spacing:1px;margin:8px 0 4px;line-height:1}
-.c-sub{font-size:13px;color:#86efac;letter-spacing:1px}
-.c-time{font-size:11px;color:var(--muted);margin-top:8px;font-family:'Share Tech Mono',monospace}
+.c-sub{font-size:13px;color:#86efac;letter-spacing:.5px}
+.c-time{font-size:10px;color:var(--muted);margin-top:8px;font-family:'Share Tech Mono',monospace}
 .btn-next{margin-top:16px;padding:14px;width:100%;background:var(--green);color:#000;
-  border:none;border-radius:10px;font-size:16px;font-weight:800;letter-spacing:1px;
+  border:none;border-radius:10px;font-size:15px;font-weight:800;letter-spacing:1px;
   text-transform:uppercase;cursor:pointer}
 
-/* ── TOAST ─────────────────────────────────────────────── */
-#toast{position:fixed;bottom:38px;left:50%;transform:translateX(-50%) translateY(80px);
-  background:var(--surf);border:1px solid var(--border);border-radius:8px;
-  padding:10px 20px;font-size:13px;color:var(--white);letter-spacing:1px;
-  z-index:9999;transition:transform .3s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+/* ══ TOAST ════════════════════════════════════════════════ */
+#toast{position:fixed;bottom:38px;left:50%;
+  transform:translateX(-50%) translateY(90px);
+  background:rgba(17,24,39,.96);border:1px solid var(--border);
+  border-radius:10px;padding:10px 20px;font-size:13px;color:var(--white);
+  letter-spacing:1px;z-index:9999;transition:transform .3s;
+  white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.6)}
 #toast.show{transform:translateX(-50%) translateY(0)}
 
-/* ── SETTINGS ──────────────────────────────────────────── */
-#settings{background:var(--bg);gap:14px;overflow-y:auto;
-  align-items:flex-start;justify-content:flex-start;
-  padding-top:calc(env(safe-area-inset-top,20px) + 14px)}
-.set-hdr{width:100%;display:flex;align-items:center;gap:12px;margin-bottom:4px}
+/* ══ LIBRARY SCREEN ══════════════════════════════════════ */
+#library{
+  background:var(--bg);flex-direction:column;
+  padding:env(safe-area-inset-top,20px) 16px env(safe-area-inset-bottom,20px);
+  gap:0;overflow-y:auto;
+}
+.lib-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-shrink:0}
 .back-btn{background:var(--surf);border:1px solid var(--border);border-radius:8px;
   width:40px;height:40px;display:flex;align-items:center;justify-content:center;
-  font-size:18px;cursor:pointer;flex-shrink:0}
-.set-title{font-size:24px;font-weight:900;text-transform:uppercase}
+  font-size:20px;cursor:pointer;flex-shrink:0}
+.lib-title{font-size:24px;font-weight:900;text-transform:uppercase}
+.lib-section{margin-bottom:20px}
+.lib-section-title{font-size:11px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--muted);margin-bottom:10px;
+  display:flex;align-items:center;gap:8px}
+.lib-section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.lib-empty{font-size:13px;color:var(--muted);font-family:'Share Tech Mono',monospace;
+  padding:16px;text-align:center;background:var(--surf);border:1px solid var(--border);
+  border-radius:10px}
+
+/* Sample card in library */
+.sample-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sample-card{background:var(--surf);border:2px solid;border-radius:12px;
+  overflow:hidden;position:relative;cursor:pointer}
+.sample-card.card-empty{border-color:rgba(239,68,68,.5)}
+.sample-card.card-full{border-color:rgba(34,197,94,.5)}
+.sample-card img{width:100%;height:110px;object-fit:cover;display:block}
+.sample-card-body{padding:8px 10px}
+.sample-card-name{font-size:14px;font-weight:700;text-transform:uppercase}
+.sample-card-meta{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace;margin-top:2px}
+.sample-card-type{position:absolute;top:6px;right:6px;
+  font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  padding:3px 7px;border-radius:4px}
+.type-empty{background:rgba(239,68,68,.8);color:#fff}
+.type-full{background:rgba(34,197,94,.8);color:#000}
+.sample-del{position:absolute;top:6px;left:6px;
+  width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.7);
+  display:flex;align-items:center;justify-content:center;font-size:13px;
+  border:none;color:var(--red);cursor:pointer}
+
+/* History list */
+#history-list{display:flex;flex-direction:column;gap:6px}
+.hist-item{background:var(--surf);border:1px solid var(--border);border-radius:8px;
+  padding:9px 12px;display:flex;align-items:center;gap:10px}
+.hist-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+.hist-time{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
+.hist-lbl{font-size:13px;font-weight:600;flex:1}
+
+/* ══ SETTINGS ════════════════════════════════════════════ */
+#settings{
+  background:var(--bg);flex-direction:column;
+  padding:env(safe-area-inset-top,20px) 16px env(safe-area-inset-bottom,20px);
+  gap:14px;overflow-y:auto;
+}
 .set-row{width:100%;background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:14px}
 .set-row label{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px}
 .set-desc{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.4}
@@ -196,18 +265,12 @@ input[type=range]{width:100%;accent-color:var(--cyan)}
 .range-val{text-align:center;font-size:20px;font-weight:900;color:var(--cyan);font-family:'Share Tech Mono',monospace}
 select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--white);
   border-radius:8px;padding:10px;font-size:14px}
-#history-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.hist-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;
-  padding:9px 12px;display:flex;align-items:center;gap:10px}
-.hist-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
-.hist-time{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
-.hist-lbl{font-size:13px;font-weight:600;flex:1}
 </style>
 </head>
 <body>
 
 <!-- ══ HOME ═══════════════════════════════════════════════ -->
-<div class="screen" id="home">
+<div class="screen active" id="home">
   <div class="logo-glow">📦</div>
   <div>
     <div class="app-title">Pallet<br><span>Detector</span></div>
@@ -215,85 +278,86 @@ select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(
   </div>
   <div class="info-cards">
     <div class="info-card"><div class="ic-icon">🔲</div><div class="ic-val" id="cfg-grid">3×3</div><div class="ic-label">Grilla</div></div>
-    <div class="info-card"><div class="ic-icon">🎯</div><div class="ic-val" id="cfg-thresh">0.30</div><div class="ic-label">Umbral</div></div>
+    <div class="info-card"><div class="ic-icon">📚</div><div class="ic-val" id="cfg-samples">0</div><div class="ic-label">Muestras</div></div>
     <div class="info-card"><div class="ic-icon">✅</div><div class="ic-val" id="cfg-done">0</div><div class="ic-label">Completados</div></div>
   </div>
   <button class="btn-primary" onclick="startFlow()">🎥 &nbsp; Iniciar Calibración</button>
-  <button class="btn-ghost"   onclick="showScreen('settings')">⚙️ &nbsp; Configuración &amp; Historial</button>
+  <button class="btn-ghost" onclick="go('library')" style="margin-top:0">📚 &nbsp; Biblioteca de Muestras</button>
+  <button class="btn-ghost" onclick="go('settings')" style="margin-top:0">⚙️ &nbsp; Configuración</button>
 </div>
 
 <!-- ══ STEP 1 — ROI ════════════════════════════════════════ -->
-<div class="screen hidden" id="step-roi">
+<div class="screen" id="step-roi">
   <video id="vid-roi" class="cam-video" autoplay playsinline muted></video>
-  <canvas id="canvas-roi" class="cam-canvas" style="touch-action:none"></canvas>
-  <div class="roi-ui">
+  <canvas id="canvas-roi" class="cam-canvas"></canvas>
+  <div class="cam-ui">
     <div class="top-card">
-      <h2 id="roi-title">① Selecciona el área del pallet</h2>
-      <p  id="roi-desc">Arrastra con el dedo para marcar toda la zona de celdas</p>
+      <h2 id="roi-title">① Marca el área del pallet</h2>
+      <p id="roi-desc">Arrastra con el dedo sobre la zona del pallet completa</p>
     </div>
     <div class="bottom-row">
-      <button class="btn-cam btn-cancel" onclick="goHome()">✕ Salir</button>
-      <button class="btn-cam btn-ok" id="btn-roi-ok" onclick="goToTeachEmpty()" disabled>Siguiente →</button>
+      <button class="btn-cam btn-back" onclick="goHome()">✕ Salir</button>
+      <button class="btn-cam btn-ok" id="btn-roi-ok" onclick="goTeachEmpty()" disabled>Siguiente →</button>
     </div>
   </div>
 </div>
 
 <!-- ══ STEP 2 — ENSEÑAR VACÍO ══════════════════════════════ -->
-<div class="screen hidden" id="step-empty">
+<div class="screen" id="step-empty">
   <video id="vid-empty" class="cam-video" autoplay playsinline muted></video>
-  <canvas id="canvas-empty" class="cam-canvas" style="pointer-events:none"></canvas>
-  <div class="xhair"><div class="xh-ring red"></div><div class="xh-dot red"></div></div>
-  <div class="teach-ui">
-    <div class="teach-card card-red">
+  <canvas id="canvas-empty" class="cam-canvas"></canvas>
+  <div class="xhair"><div class="xh-ring ring-red"></div><div class="xh-dot dot-red"></div></div>
+  <div class="cam-ui">
+    <div class="teach-panel panel-red">
       <div class="teach-icon">🔴</div>
-      <div class="teach-title">Muestra una celda VACÍA</div>
-      <div class="teach-sub">Apunta la cámara a un espacio sin pieza dentro del pallet y captura</div>
+      <div class="teach-title">Celda VACÍA</div>
+      <div class="teach-sub">Apunta la cámara a un espacio sin pieza y captura la muestra</div>
       <div class="preview-row">
-        <div class="preview-thumb red" id="prev-empty"><span style="font-size:10px;padding:4px">Sin muestra</span></div>
-        <div class="preview-info">
+        <div class="prev-thumb red" id="prev-empty">Sin<br>muestra</div>
+        <div class="prev-info">
           <div class="prev-status wait" id="status-empty">⏳ Esperando...</div>
-          <div class="prev-hint">El sistema aprenderá cómo se ve un espacio sin pieza</div>
+          <div class="prev-hint">El sistema aprenderá cómo se ve un espacio vacío</div>
         </div>
       </div>
     </div>
     <div class="bottom-row">
-      <button class="btn-cam btn-cancel" onclick="backToRoi()">← Volver</button>
-      <button class="btn-cam btn-ok" onclick="captureEmpty()" style="background:var(--red);color:#fff;flex:1.4">📷 Capturar Vacío</button>
-      <button class="btn-cam btn-ok" id="btn-next-empty" onclick="goToTeachFull()" disabled>Siguiente →</button>
+      <button class="btn-cam btn-back" onclick="backToRoi()">← Volver</button>
+      <button class="btn-cam btn-red" onclick="captureEmpty()">📷 Capturar Vacío</button>
+      <button class="btn-cam btn-ok" id="btn-next-empty" onclick="goTeachFull()" disabled>Siguiente →</button>
     </div>
   </div>
 </div>
 
 <!-- ══ STEP 3 — ENSEÑAR LLENO ══════════════════════════════ -->
-<div class="screen hidden" id="step-full">
+<div class="screen" id="step-full">
   <video id="vid-full" class="cam-video" autoplay playsinline muted></video>
-  <canvas id="canvas-full" class="cam-canvas" style="pointer-events:none"></canvas>
-  <div class="xhair"><div class="xh-ring green"></div><div class="xh-dot green"></div></div>
-  <div class="teach-ui">
-    <div class="teach-card card-green">
+  <canvas id="canvas-full" class="cam-canvas"></canvas>
+  <div class="xhair"><div class="xh-ring ring-green"></div><div class="xh-dot dot-green"></div></div>
+  <div class="cam-ui">
+    <div class="teach-panel panel-green">
       <div class="teach-icon">🟢</div>
-      <div class="teach-title">Muestra una celda LLENA</div>
+      <div class="teach-title">Celda LLENA</div>
       <div class="teach-sub">Coloca una pieza real, apunta a ese espacio y captura</div>
       <div class="preview-row">
-        <div class="preview-thumb green" id="prev-full"><span style="font-size:10px;padding:4px">Sin muestra</span></div>
-        <div class="preview-info">
+        <div class="prev-thumb green" id="prev-full">Sin<br>muestra</div>
+        <div class="prev-info">
           <div class="prev-status wait" id="status-full">⏳ Esperando...</div>
           <div class="prev-hint">El sistema aprenderá cómo se ve un espacio con pieza</div>
         </div>
       </div>
     </div>
     <div class="bottom-row">
-      <button class="btn-cam btn-cancel" onclick="backToEmpty()">← Volver</button>
-      <button class="btn-cam btn-ok" onclick="captureFull()" style="background:var(--green);color:#000;flex:1.4">📷 Capturar Lleno</button>
-      <button class="btn-cam btn-ok" id="btn-start-detect" onclick="startDetection()" disabled>✓ Iniciar</button>
+      <button class="btn-cam btn-back" onclick="backToEmpty()">← Volver</button>
+      <button class="btn-cam btn-green" onclick="captureFull()">📷 Capturar Lleno</button>
+      <button class="btn-cam btn-ok" id="btn-start" onclick="startDetection()" disabled>✓ Iniciar</button>
     </div>
   </div>
 </div>
 
 <!-- ══ STEP 4 — DETECTOR ═══════════════════════════════════ -->
-<div class="screen hidden" id="step-detect">
+<div class="screen" id="step-detect">
   <video id="vid-detect" class="cam-video" autoplay playsinline muted></video>
-  <canvas id="canvas-detect" class="cam-canvas" style="pointer-events:none"></canvas>
+  <canvas id="canvas-detect" class="cam-canvas" style="z-index:2"></canvas>
 
   <div class="hud-top">
     <div class="hud-card"><div class="hud-lbl">Llenado</div><div class="hud-val cyan" id="hud-filled">0 / 9</div></div>
@@ -303,12 +367,6 @@ select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(
   <div class="hud-grid-wrap">
     <div class="hud-grid-lbl">Celdas</div>
     <div class="mini-grid" id="mini-grid"></div>
-  </div>
-
-  <div class="conf-wrap">
-    <div class="conf-lbl">Confianza</div>
-    <div class="conf-track"><div class="conf-fill" id="conf-fill" style="width:0%;background:var(--cyan)"></div></div>
-    <div class="conf-score" id="conf-score">—</div>
   </div>
 
   <div class="hud-bottom">
@@ -329,14 +387,41 @@ select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(
   </div>
 </div>
 
+<!-- ══ LIBRARY ════════════════════════════════════════════ -->
+<div class="screen" id="library">
+  <div class="lib-header">
+    <div class="back-btn" onclick="go('home')">←</div>
+    <div class="lib-title">Biblioteca</div>
+  </div>
+
+  <div class="lib-section">
+    <div class="lib-section-title">🔴 Muestras Vacías</div>
+    <div class="sample-grid" id="lib-empty-grid">
+      <div class="lib-empty">Sin muestras guardadas</div>
+    </div>
+  </div>
+
+  <div class="lib-section">
+    <div class="lib-section-title">🟢 Muestras Llenas</div>
+    <div class="sample-grid" id="lib-full-grid">
+      <div class="lib-empty">Sin muestras guardadas</div>
+    </div>
+  </div>
+
+  <div class="lib-section">
+    <div class="lib-section-title">📋 Historial de Pallets</div>
+    <div id="history-list"><div class="lib-empty">Sin registros aún</div></div>
+  </div>
+</div>
+
 <!-- ══ SETTINGS ════════════════════════════════════════════ -->
-<div class="screen hidden" id="settings">
-  <div class="set-hdr">
-    <div class="back-btn" onclick="showScreen('home')">←</div>
-    <div class="set-title">Configuración</div>
+<div class="screen" id="settings">
+  <div class="lib-header">
+    <div class="back-btn" onclick="go('home')">←</div>
+    <div class="lib-title">Configuración</div>
   </div>
   <div class="set-row">
-    <label>Umbral de Decisión</label>
+    <label>Umbral de Detección</label>
     <div class="set-desc">Distancia máxima entre la celda actual y la muestra "llena" para considerarla llena. Menor = más estricto.</div>
     <input type="range" id="thresh-slider" min="5" max="60" value="30" oninput="updateThreshold(this.value)">
     <div class="range-labels"><span>Más estricto</span><span>Más permisivo</span></div>
@@ -352,357 +437,643 @@ select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(
       <option value="4x4">4 × 4 — 16 celdas</option>
     </select>
   </div>
-  <div class="set-row">
-    <label>Historial de Pallets</label>
-    <div id="history-list"></div>
-  </div>
 </div>
 
 <div id="toast"></div>
 
 <script>
-// ── State ──────────────────────────────────────────────────
-const S={
-  stream:null, rows:3, cols:3, threshold:0.30,
-  roi:null, sampleEmpty:null, sampleFull:null,
-  cells:[], completed:0, history:[],
-  animFrame:null, detecting:false, completedTs:null,
-  drag:false, ds:null, dc:null,
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+const S = {
+  stream: null,
+  rows: 3, cols: 3,
+  threshold: 0.30,
+  roi: null,
+  // Current session samples
+  sampleEmpty: null,
+  sampleFull: null,
+  // Persistent library (array of {type, imgData, thumb, name, ts})
+  library: [],
+  // Detection
+  cells: [],
+  completed: 0,
+  history: [],
+  animFrame: null,
+  detecting: false,
+  completedTs: null,
+  offscreen: null,
+  // ROI drag
+  drag: false, ds: null, dc: null,
 };
 
-// ── Utils ──────────────────────────────────────────────────
-function showScreen(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
-  document.getElementById(id).classList.remove('hidden');
-}
-function toast(msg,dur=2500){
-  const t=document.getElementById('toast');
-  t.textContent=msg;t.classList.add('show');
-  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur);
-}
-function pad(n){return String(n).padStart(2,'0')}
-function timeStr(){const d=new Date();return`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`}
-function totalCells(){return S.rows*S.cols}
-function filledCount(){return S.cells.filter(Boolean).length}
-function isComplete(){return filledCount()===totalCells()&&totalCells()>0}
-function initCells(){S.cells=new Array(S.rows*S.cols).fill(false)}
-
-// ── Settings ───────────────────────────────────────────────
-function updateThreshold(v){
-  S.threshold=v/100;
-  document.getElementById('thresh-display').textContent=S.threshold.toFixed(2);
-  document.getElementById('cfg-thresh').textContent=S.threshold.toFixed(2);
-}
-function updateGrid(v){
-  const[r,c]=v.split('x').map(Number);S.rows=r;S.cols=c;
-  document.getElementById('cfg-grid').textContent=`${r}×${c}`;
-  initCells();buildMiniGrid();
+// ════════════════════════════════════════════════════════
+// NAVIGATION — simple show/hide with display:flex
+// ════════════════════════════════════════════════════════
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
 }
 
-// ── Camera ─────────────────────────────────────────────────
-async function getStream(){
-  if(S.stream)S.stream.getTracks().forEach(t=>t.stop());
-  S.stream=await navigator.mediaDevices.getUserMedia({
-    video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false
+function goHome() {
+  stopDetection();
+  stopCamera();
+  go('home');
+}
+
+// ════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════
+function toast(msg, dur = 2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove('show'), dur);
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+function timeStr() {
+  const d = new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function totalCells() { return S.rows * S.cols; }
+function filledCount() { return S.cells.filter(Boolean).length; }
+function isComplete() { return filledCount() === totalCells() && totalCells() > 0; }
+function initCells() { S.cells = new Array(S.rows * S.cols).fill(false); }
+
+// ════════════════════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════════════════════
+function updateThreshold(v) {
+  S.threshold = v / 100;
+  document.getElementById('thresh-display').textContent = S.threshold.toFixed(2);
+}
+
+function updateGrid(v) {
+  const [r, c] = v.split('x').map(Number);
+  S.rows = r; S.cols = c;
+  document.getElementById('cfg-grid').textContent = `${r}×${c}`;
+  initCells(); buildMiniGrid();
+}
+
+// ════════════════════════════════════════════════════════
+// CAMERA MANAGEMENT
+// ════════════════════════════════════════════════════════
+async function startCamera() {
+  if (S.stream) return; // reuse existing stream
+  S.stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+    audio: false
   });
 }
-async function attachStream(vidId){
-  const v=document.getElementById(vidId);
-  v.srcObject=S.stream;await v.play();return v;
+
+async function attachTo(videoId) {
+  const v = document.getElementById(videoId);
+  if (!S.stream) await startCamera();
+  v.srcObject = S.stream;
+  // Wait for video to be ready
+  await new Promise(resolve => {
+    if (v.readyState >= 2) { resolve(); return; }
+    v.onloadeddata = resolve;
+  });
+  await v.play().catch(() => {});
+  return v;
 }
 
-// ── STEP 1: ROI ────────────────────────────────────────────
-async function startFlow(){
-  cancelAnimationFrame(S.animFrame);S.detecting=false;
-  S.roi=null;S.sampleEmpty=null;S.sampleFull=null;
-  S.drag=false;S.ds=null;S.dc=null;
-  try{
-    await getStream();await attachStream('vid-roi');
-    showScreen('step-roi');setupRoiCanvas();
-    document.getElementById('btn-roi-ok').disabled=true;
-    document.getElementById('roi-title').textContent='① Selecciona el área del pallet';
-    document.getElementById('roi-desc').textContent='Arrastra con el dedo para marcar toda la zona de celdas';
-  }catch(e){toast('Error de cámara: '+e.message,4000)}
+function stopCamera() {
+  if (S.stream) {
+    S.stream.getTracks().forEach(t => t.stop());
+    S.stream = null;
+  }
+  // Detach from all video elements
+  ['vid-roi','vid-empty','vid-full','vid-detect'].forEach(id => {
+    const v = document.getElementById(id);
+    v.srcObject = null;
+  });
 }
 
-function setupRoiCanvas(){
-  const c=document.getElementById('canvas-roi');
-  c.width=window.innerWidth;c.height=window.innerHeight;
-  // Remove old listeners by replacing element
-  const nc=c.cloneNode(false);c.parentNode.replaceChild(nc,c);
-  const canvas=nc;
-  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-
-  function pt(e){const t=e.touches?e.touches[0]:e;return{x:t.clientX,y:t.clientY}}
-  function dn(e){e.preventDefault();S.drag=true;S.ds=pt(e);S.dc=pt(e);S.roi=null;document.getElementById('btn-roi-ok').disabled=true}
-  function mv(e){e.preventDefault();if(!S.drag)return;S.dc=pt(e);drawRoiSel(canvas)}
-  function up(e){e.preventDefault();if(!S.drag)return;S.drag=false;finalRoi(canvas)}
-  canvas.addEventListener('touchstart',dn,{passive:false});
-  canvas.addEventListener('touchmove',mv,{passive:false});
-  canvas.addEventListener('touchend',up,{passive:false});
-  canvas.addEventListener('mousedown',dn);
-  canvas.addEventListener('mousemove',mv);
-  canvas.addEventListener('mouseup',up);
+function stopDetection() {
+  cancelAnimationFrame(S.animFrame);
+  S.detecting = false;
+  S.offscreen = null;
 }
 
-function drawRoiSel(canvas){
-  const ctx=canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  if(!S.ds||!S.dc)return;
-  const x1=Math.min(S.ds.x,S.dc.x),y1=Math.min(S.ds.y,S.dc.y);
-  const w=Math.abs(S.dc.x-S.ds.x),h=Math.abs(S.dc.y-S.ds.y);
-  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.clearRect(x1,y1,w,h);
-  ctx.strokeStyle='#22d3ee';ctx.lineWidth=3;ctx.setLineDash([10,5]);
-  ctx.strokeRect(x1,y1,w,h);ctx.setLineDash([]);
-  if(w>30&&h>30){
-    ctx.strokeStyle='rgba(34,211,238,.3)';ctx.lineWidth=1;
-    for(let r=1;r<S.rows;r++){const ly=y1+(h/S.rows)*r;ctx.beginPath();ctx.moveTo(x1,ly);ctx.lineTo(x1+w,ly);ctx.stroke()}
-    for(let c=1;c<S.cols;c++){const lx=x1+(w/S.cols)*c;ctx.beginPath();ctx.moveTo(lx,y1);ctx.lineTo(lx,y1+h);ctx.stroke()}
+// ════════════════════════════════════════════════════════
+// STEP 1 — ROI SELECTION
+// ════════════════════════════════════════════════════════
+async function startFlow() {
+  stopDetection();
+  // Don't stop camera — reuse it
+  S.roi = null; S.drag = false; S.ds = null; S.dc = null;
+  S.sampleEmpty = null; S.sampleFull = null;
+
+  try {
+    await startCamera();
+    await attachTo('vid-roi');
+    go('step-roi');
+    setupRoiCanvas();
+    document.getElementById('btn-roi-ok').disabled = true;
+    document.getElementById('roi-title').textContent = '① Marca el área del pallet';
+    document.getElementById('roi-desc').textContent = 'Arrastra con el dedo sobre la zona del pallet';
+  } catch(e) {
+    toast('Error de cámara: ' + e.message, 4000);
   }
 }
 
-function finalRoi(canvas){
-  if(!S.ds||!S.dc)return;
-  const x1=Math.min(S.ds.x,S.dc.x),y1=Math.min(S.ds.y,S.dc.y);
-  const w=Math.abs(S.dc.x-S.ds.x),h=Math.abs(S.dc.y-S.ds.y);
-  if(w<40||h<40){toast('Región muy pequeña, intenta de nuevo');return}
-  const vid=document.getElementById('vid-roi');
-  const vr=vid.getBoundingClientRect();
-  const sx=vid.videoWidth/vr.width,sy=vid.videoHeight/vr.height;
-  S.roi={
-    x:Math.round((x1-vr.left)*sx),y:Math.round((y1-vr.top)*sy),
-    w:Math.round(w*sx),h:Math.round(h*sy),
-    sx:x1,sy:y1,sw:w,sh:h
+function setupRoiCanvas() {
+  const canvas = document.getElementById('canvas-roi');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  // pointer-events ON for this canvas so touches register
+  canvas.style.pointerEvents = 'all';
+  canvas.style.touchAction = 'none';
+
+  // Clone to remove previous listeners
+  const nc = canvas.cloneNode(false);
+  canvas.parentNode.replaceChild(nc, canvas);
+  nc.width = window.innerWidth;
+  nc.height = window.innerHeight;
+  nc.style.pointerEvents = 'all';
+  nc.style.touchAction = 'none';
+
+  function pt(e) {
+    const src = e.touches ? e.touches[0] : e;
+    return { x: src.clientX, y: src.clientY };
+  }
+  function onDown(e) {
+    e.preventDefault(); e.stopPropagation();
+    S.drag = true; S.ds = pt(e); S.dc = pt(e); S.roi = null;
+    document.getElementById('btn-roi-ok').disabled = true;
+  }
+  function onMove(e) {
+    e.preventDefault(); e.stopPropagation();
+    if (!S.drag) return;
+    S.dc = pt(e);
+    drawRoiSel(nc);
+  }
+  function onUp(e) {
+    e.preventDefault(); e.stopPropagation();
+    if (!S.drag) return;
+    S.drag = false;
+    finalizeRoi(nc);
+  }
+
+  nc.addEventListener('touchstart', onDown, { passive: false });
+  nc.addEventListener('touchmove',  onMove, { passive: false });
+  nc.addEventListener('touchend',   onUp,   { passive: false });
+  nc.addEventListener('mousedown',  onDown);
+  nc.addEventListener('mousemove',  onMove);
+  nc.addEventListener('mouseup',    onUp);
+}
+
+function drawRoiSel(canvas) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!S.ds || !S.dc) return;
+
+  const x1 = Math.min(S.ds.x, S.dc.x), y1 = Math.min(S.ds.y, S.dc.y);
+  const w  = Math.abs(S.dc.x - S.ds.x), h  = Math.abs(S.dc.y - S.ds.y);
+
+  // Dim outside
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(x1, y1, w, h);
+
+  // Border
+  ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3; ctx.setLineDash([10, 5]);
+  ctx.strokeRect(x1, y1, w, h); ctx.setLineDash([]);
+
+  // Grid lines preview
+  if (w > 30 && h > 30) {
+    ctx.strokeStyle = 'rgba(34,211,238,.35)'; ctx.lineWidth = 1;
+    for (let r = 1; r < S.rows; r++) {
+      const ly = y1 + (h / S.rows) * r;
+      ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x1+w, ly); ctx.stroke();
+    }
+    for (let c = 1; c < S.cols; c++) {
+      const lx = x1 + (w / S.cols) * c;
+      ctx.beginPath(); ctx.moveTo(lx, y1); ctx.lineTo(lx, y1+h); ctx.stroke();
+    }
+    // Size label
+    ctx.fillStyle = 'rgba(34,211,238,.8)';
+    ctx.font = '12px Barlow Condensed,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`${S.rows}×${S.cols}`, x1 + w/2, y1 - 4);
+  }
+}
+
+function finalizeRoi(canvas) {
+  if (!S.ds || !S.dc) return;
+  const x1 = Math.min(S.ds.x, S.dc.x), y1 = Math.min(S.ds.y, S.dc.y);
+  const w  = Math.abs(S.dc.x - S.ds.x), h  = Math.abs(S.dc.y - S.ds.y);
+
+  if (w < 40 || h < 40) { toast('Región muy pequeña, intenta de nuevo'); return; }
+
+  const vid = document.getElementById('vid-roi');
+  const vr  = vid.getBoundingClientRect();
+  const sx  = vid.videoWidth  / vr.width;
+  const sy  = vid.videoHeight / vr.height;
+
+  S.roi = {
+    // video-pixel coordinates
+    x: Math.round((x1 - vr.left) * sx),
+    y: Math.round((y1 - vr.top)  * sy),
+    w: Math.round(w * sx),
+    h: Math.round(h * sy),
+    // screen coordinates for overlay drawing
+    sx: x1, sy: y1, sw: w, sh: h
   };
-  drawRoiSel(canvas);
-  document.getElementById('btn-roi-ok').disabled=false;
-  document.getElementById('roi-title').textContent='✓ Región marcada';
-  document.getElementById('roi-desc').textContent=`${S.rows}×${S.cols} celdas detectadas · Toca Siguiente`;
+
+  drawRoiSel(canvas); // keep visible
+  document.getElementById('btn-roi-ok').disabled = false;
+  document.getElementById('roi-title').textContent = '✓ Región marcada';
+  document.getElementById('roi-desc').textContent = `${S.rows}×${S.cols} celdas · Toca Siguiente para continuar`;
+  toast(`✓ ROI seleccionado ${S.rows}×${S.cols}`);
 }
 
-// ── STEP 2: TEACH EMPTY ────────────────────────────────────
-async function goToTeachEmpty(){
-  if(!S.roi){toast('Selecciona primero la región');return}
-  await attachStream('vid-empty');
-  showScreen('step-empty');
-  drawZoneHint('canvas-empty','vid-empty');
-  document.getElementById('btn-next-empty').disabled=true;
-  document.getElementById('status-empty').textContent='⏳ Esperando captura...';
-  document.getElementById('status-empty').className='prev-status wait';
-  document.getElementById('prev-empty').innerHTML='<span style="font-size:10px;padding:4px">Sin muestra</span>';
-  toast('Apunta a un espacio VACÍO del pallet y captura 🔴',3000);
+// ════════════════════════════════════════════════════════
+// STEP 2 — TEACH EMPTY
+// ════════════════════════════════════════════════════════
+async function goTeachEmpty() {
+  if (!S.roi) { toast('Selecciona primero la región'); return; }
+  await attachTo('vid-empty');
+  drawZoneHint('canvas-empty');
+  go('step-empty');
+  // Reset state
+  document.getElementById('btn-next-empty').disabled = true;
+  document.getElementById('status-empty').textContent = '⏳ Esperando...';
+  document.getElementById('status-empty').className = 'prev-status wait';
+  document.getElementById('prev-empty').innerHTML = 'Sin<br>muestra';
+  toast('Apunta a un espacio VACÍO del pallet 🔴', 3000);
 }
 
-function drawZoneHint(canvasId,vidId){
-  const canvas=document.getElementById(canvasId);
-  const vid=document.getElementById(vidId);
-  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-  function draw(){
-    const ctx=canvas.getContext('2d');
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    const{sx,sy,sw,sh}=S.roi;
-    ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(sx,sy,sw,sh);
-    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.setLineDash([8,4]);
-    ctx.strokeRect(sx,sy,sw,sh);ctx.setLineDash([]);
-    ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px Barlow Condensed,sans-serif';
-    ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('Zona del pallet',sx+sw/2,sy+6);
+function drawZoneHint(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const { sx, sy, sw, sh } = S.roi;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Dim outside ROI
+  ctx.fillStyle = 'rgba(0,0,0,.35)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.clearRect(sx, sy, sw, sh);
+  // ROI border
+  ctx.strokeStyle = 'rgba(255,255,255,.3)';
+  ctx.lineWidth = 2; ctx.setLineDash([8, 4]);
+  ctx.strokeRect(sx, sy, sw, sh); ctx.setLineDash([]);
+  // Label
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  ctx.font = '11px Barlow Condensed,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.fillText('Zona del pallet', sx + sw/2, sy + 6);
+}
+
+// Capture entire ROI area from a video element
+function captureRoi(videoId) {
+  const vid = document.getElementById(videoId);
+  const tmp = document.createElement('canvas');
+  tmp.width  = S.roi.w;
+  tmp.height = S.roi.h;
+  const ctx  = tmp.getContext('2d');
+  ctx.drawImage(vid, S.roi.x, S.roi.y, S.roi.w, S.roi.h, 0, 0, S.roi.w, S.roi.h);
+  return {
+    imgData: ctx.getImageData(0, 0, S.roi.w, S.roi.h),
+    thumb:   tmp.toDataURL('image/jpeg', 0.75)
+  };
+}
+
+function captureEmpty() {
+  const { imgData, thumb } = captureRoi('vid-empty');
+  S.sampleEmpty = imgData;
+
+  // Update UI
+  const prev = document.getElementById('prev-empty');
+  prev.innerHTML = `<img src="${thumb}">`;
+  document.getElementById('status-empty').textContent = '✓ Capturado';
+  document.getElementById('status-empty').className = 'prev-status ok';
+  document.getElementById('btn-next-empty').disabled = false;
+
+  // Save to library
+  saveToLibrary('empty', imgData, thumb);
+  toast('✓ Muestra VACÍO guardada en biblioteca');
+}
+
+// ════════════════════════════════════════════════════════
+// STEP 3 — TEACH FULL
+// ════════════════════════════════════════════════════════
+async function goTeachFull() {
+  await attachTo('vid-full');
+  drawZoneHint('canvas-full');
+  go('step-full');
+  document.getElementById('btn-start').disabled = true;
+  document.getElementById('status-full').textContent = '⏳ Esperando...';
+  document.getElementById('status-full').className = 'prev-status wait';
+  document.getElementById('prev-full').innerHTML = 'Sin<br>muestra';
+  toast('Coloca una pieza y apunta a ese espacio 🟢', 3000);
+}
+
+function captureFull() {
+  const { imgData, thumb } = captureRoi('vid-full');
+  S.sampleFull = imgData;
+
+  const prev = document.getElementById('prev-full');
+  prev.innerHTML = `<img src="${thumb}">`;
+  document.getElementById('status-full').textContent = '✓ Capturado';
+  document.getElementById('status-full').className = 'prev-status ok';
+  document.getElementById('btn-start').disabled = false;
+
+  saveToLibrary('full', imgData, thumb);
+  toast('✓ Muestra LLENO guardada en biblioteca');
+}
+
+function backToRoi()   { go('step-roi'); }
+function backToEmpty() { go('step-empty'); }
+
+// ════════════════════════════════════════════════════════
+// LIBRARY — persistent sample storage
+// ════════════════════════════════════════════════════════
+function saveToLibrary(type, imgData, thumb) {
+  const entry = {
+    id:      Date.now(),
+    type,                    // 'empty' | 'full'
+    imgData,
+    thumb,
+    name:    type === 'empty' ? 'Vacío' : 'Lleno',
+    ts:      timeStr()
+  };
+  S.library.push(entry);
+  updateLibraryCount();
+  renderLibrary();
+}
+
+function deleteFromLibrary(id) {
+  S.library = S.library.filter(e => e.id !== id);
+  // If the deleted sample was the active one, clear it
+  updateLibraryCount();
+  renderLibrary();
+  toast('Muestra eliminada');
+}
+
+function useSampleFromLibrary(id) {
+  const entry = S.library.find(e => e.id === id);
+  if (!entry) return;
+  if (entry.type === 'empty') {
+    S.sampleEmpty = entry.imgData;
+    toast('✓ Muestra vacía cargada para detección');
+  } else {
+    S.sampleFull = entry.imgData;
+    toast('✓ Muestra llena cargada para detección');
   }
-  draw();
 }
 
-// Capture the entire ROI area as sample
-function captureRoiSample(vidId){
-  const vid=document.getElementById(vidId);
-  const tmp=document.createElement('canvas');
-  tmp.width=S.roi.w;tmp.height=S.roi.h;
-  const ctx=tmp.getContext('2d');
-  ctx.drawImage(vid,S.roi.x,S.roi.y,S.roi.w,S.roi.h,0,0,S.roi.w,S.roi.h);
-  return{imgData:ctx.getImageData(0,0,S.roi.w,S.roi.h),thumb:tmp.toDataURL('image/jpeg',.75)};
+function updateLibraryCount() {
+  document.getElementById('cfg-samples').textContent = S.library.length;
 }
 
-function captureEmpty(){
-  const{imgData,thumb}=captureRoiSample('vid-empty');
-  S.sampleEmpty=imgData;
-  document.getElementById('prev-empty').innerHTML=`<img src="${thumb}">`;
-  document.getElementById('status-empty').textContent='✓ Muestra capturada';
-  document.getElementById('status-empty').className='prev-status ok';
-  document.getElementById('btn-next-empty').disabled=false;
-  toast('✓ Referencia VACÍO guardada');
+function renderLibrary() {
+  const emptyGrid = document.getElementById('lib-empty-grid');
+  const fullGrid  = document.getElementById('lib-full-grid');
+
+  const empties = S.library.filter(e => e.type === 'empty');
+  const fulls   = S.library.filter(e => e.type === 'full');
+
+  emptyGrid.innerHTML = empties.length === 0
+    ? '<div class="lib-empty">Sin muestras guardadas</div>'
+    : empties.map(e => sampleCardHTML(e)).join('');
+
+  fullGrid.innerHTML = fulls.length === 0
+    ? '<div class="lib-empty">Sin muestras guardadas</div>'
+    : fulls.map(e => sampleCardHTML(e)).join('');
+
+  const histEl = document.getElementById('history-list');
+  histEl.innerHTML = S.history.length === 0
+    ? '<div class="lib-empty">Sin registros aún</div>'
+    : S.history.slice(0, 15).map(h =>
+        `<div class="hist-item">
+          <div class="hist-dot"></div>
+          <div class="hist-lbl">Pallet #${h.num}</div>
+          <div class="hist-time">${h.time}</div>
+         </div>`).join('');
 }
 
-// ── STEP 3: TEACH FULL ─────────────────────────────────────
-async function goToTeachFull(){
-  await attachStream('vid-full');
-  showScreen('step-full');
-  drawZoneHint('canvas-full','vid-full');
-  document.getElementById('btn-start-detect').disabled=true;
-  document.getElementById('status-full').textContent='⏳ Esperando captura...';
-  document.getElementById('status-full').className='prev-status wait';
-  document.getElementById('prev-full').innerHTML='<span style="font-size:10px;padding:4px">Sin muestra</span>';
-  toast('Coloca una pieza, apunta a ese espacio y captura 🟢',3000);
+function sampleCardHTML(e) {
+  const typeLabel = e.type === 'empty' ? 'VACÍO' : 'LLENO';
+  const typeClass = e.type === 'empty' ? 'type-empty' : 'type-full';
+  const cardClass = e.type === 'empty' ? 'card-empty' : 'card-full';
+  return `
+    <div class="sample-card ${cardClass}" onclick="useSampleFromLibrary(${e.id})">
+      <img src="${e.thumb}" alt="${e.name}">
+      <span class="sample-card-type ${typeClass}">${typeLabel}</span>
+      <button class="sample-del" onclick="event.stopPropagation();deleteFromLibrary(${e.id})">✕</button>
+      <div class="sample-card-body">
+        <div class="sample-card-name">${e.name}</div>
+        <div class="sample-card-meta">${e.ts} · Toca para usar</div>
+      </div>
+    </div>`;
 }
 
-function captureFull(){
-  const{imgData,thumb}=captureRoiSample('vid-full');
-  S.sampleFull=imgData;
-  document.getElementById('prev-full').innerHTML=`<img src="${thumb}">`;
-  document.getElementById('status-full').textContent='✓ Muestra capturada';
-  document.getElementById('status-full').className='prev-status ok';
-  document.getElementById('btn-start-detect').disabled=false;
-  toast('✓ Referencia LLENO guardada');
-}
+// ════════════════════════════════════════════════════════
+// STEP 4 — DETECTION LOOP
+// ════════════════════════════════════════════════════════
+async function startDetection() {
+  if (!S.sampleEmpty || !S.sampleFull) { toast('Faltan muestras'); return; }
 
-function backToRoi(){showScreen('step-roi')}
-function backToEmpty(){showScreen('step-empty')}
+  await attachTo('vid-detect');
+  const canvas = document.getElementById('canvas-detect');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
 
-// ── STEP 4: DETECTION ──────────────────────────────────────
-async function startDetection(){
-  if(!S.sampleEmpty||!S.sampleFull){toast('Faltan muestras de calibración');return}
-  await attachStream('vid-detect');
-  const canvas=document.getElementById('canvas-detect');
-  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
-  initCells();buildMiniGrid();
-  S.detecting=true;S.completedTs=null;
+  initCells(); buildMiniGrid();
+  S.detecting = true;
+  S.completedTs = null;
+  S.offscreen = null;
   document.getElementById('complete-banner').classList.remove('show');
-  showScreen('step-detect');
-  toast('✓ Detección activa',2000);
-  S.offscreen=null;
-  loop();
+  go('step-detect');
+  toast('✓ Detección activa', 2000);
+  detectionLoop();
 }
 
 // Per-cell pixel distance between two full-ROI ImageDatas
-function cellDist(imgA,imgB,row,col){
-  const cw=Math.floor(S.roi.w/S.cols),ch=Math.floor(S.roi.h/S.rows);
-  const pad=Math.floor(Math.min(cw,ch)*.07);
-  const ox=col*cw+pad,oy=row*ch+pad;
-  const iw=cw-2*pad,ih=ch-2*pad;
-  let diff=0,n=iw*ih;
-  for(let py=oy;py<oy+ih;py++){
-    for(let px=ox;px<ox+iw;px++){
-      const i=(py*S.roi.w+px)*4;
-      diff+=Math.abs(imgA.data[i]  -imgB.data[i])
-           +Math.abs(imgA.data[i+1]-imgB.data[i+1])
-           +Math.abs(imgA.data[i+2]-imgB.data[i+2]);
+function cellDist(imgA, imgB, row, col) {
+  const cw  = Math.floor(S.roi.w / S.cols);
+  const ch  = Math.floor(S.roi.h / S.rows);
+  const pad = Math.floor(Math.min(cw, ch) * 0.07);
+  const ox  = col * cw + pad;
+  const oy  = row * ch + pad;
+  const iw  = cw - 2 * pad;
+  const ih  = ch - 2 * pad;
+
+  let diff = 0;
+  const n = iw * ih;
+  for (let py = oy; py < oy + ih; py++) {
+    for (let px = ox; px < ox + iw; px++) {
+      const i = (py * S.roi.w + px) * 4;
+      diff += Math.abs(imgA.data[i]   - imgB.data[i])
+            + Math.abs(imgA.data[i+1] - imgB.data[i+1])
+            + Math.abs(imgA.data[i+2] - imgB.data[i+2]);
     }
   }
-  return diff/(n*3*255);
+  return diff / (n * 3 * 255);
 }
 
-function loop(){
-  if(!S.detecting)return;
-  S.animFrame=requestAnimationFrame(loop);
-  const vid=document.getElementById('vid-detect');
-  if(vid.readyState<2)return;
+function detectionLoop() {
+  if (!S.detecting) return;
+  S.animFrame = requestAnimationFrame(detectionLoop);
 
-  if(!S.offscreen){S.offscreen=document.createElement('canvas');S.offscreen.width=S.roi.w;S.offscreen.height=S.roi.h}
-  const oct=S.offscreen.getContext('2d');
-  oct.drawImage(vid,S.roi.x,S.roi.y,S.roi.w,S.roi.h,0,0,S.roi.w,S.roi.h);
-  const cur=oct.getImageData(0,0,S.roi.w,S.roi.h);
+  const vid = document.getElementById('vid-detect');
+  if (vid.readyState < 2) return;
 
-  let totalDiff=0;
-  for(let r=0;r<S.rows;r++){
-    for(let c=0;c<S.cols;c++){
-      const idx=r*S.cols+c;
-      const dEmpty=cellDist(cur,S.sampleEmpty,r,c); // big  → different from empty → likely full
-      const dFull =cellDist(cur,S.sampleFull, r,c); // small → similar to full  → likely full
-      // Cell is FULL when it's closer to the full sample than to the empty sample
-      S.cells[idx]=(dFull<dEmpty)&&(dFull<S.threshold);
-      totalDiff+=dFull;
+  if (!S.offscreen) {
+    S.offscreen = document.createElement('canvas');
+    S.offscreen.width  = S.roi.w;
+    S.offscreen.height = S.roi.h;
+  }
+  const oct = S.offscreen.getContext('2d');
+  oct.drawImage(vid, S.roi.x, S.roi.y, S.roi.w, S.roi.h, 0, 0, S.roi.w, S.roi.h);
+  const cur = oct.getImageData(0, 0, S.roi.w, S.roi.h);
+
+  let totalDiff = 0;
+  for (let r = 0; r < S.rows; r++) {
+    for (let c = 0; c < S.cols; c++) {
+      const idx    = r * S.cols + c;
+      const dEmpty = cellDist(cur, S.sampleEmpty, r, c);
+      const dFull  = cellDist(cur, S.sampleFull,  r, c);
+      // Closer to full sample AND within threshold → FULL
+      S.cells[idx] = (dFull < dEmpty) && (dFull < S.threshold);
+      totalDiff += dFull;
     }
   }
 
-  drawOverlay(cur);
-  updateHUD(totalDiff/totalCells());
-  if(isComplete()&&!S.completedTs){S.completedTs=new Date();triggerComplete()}
+  drawDetectOverlay();
+  updateHUD(totalDiff / totalCells());
+
+  if (isComplete() && !S.completedTs) {
+    S.completedTs = new Date();
+    triggerComplete();
+  }
 }
 
-function drawOverlay(){
-  const canvas=document.getElementById('canvas-detect');
-  const ctx=canvas.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  const{sx,sy,sw,sh}=S.roi;
-  const cw=sw/S.cols,ch=sh/S.rows;
-  for(let r=0;r<S.rows;r++){
-    for(let c=0;c<S.cols;c++){
-      const idx=r*S.cols+c,full=S.cells[idx];
-      const cx=sx+c*cw,cy=sy+r*ch;
-      ctx.fillStyle=full?'rgba(34,197,94,.28)':'rgba(239,68,68,.2)';ctx.fillRect(cx,cy,cw,ch);
-      ctx.strokeStyle=full?'#22c55e':'#ef4444';ctx.lineWidth=2.5;ctx.strokeRect(cx+1,cy+1,cw-2,ch-2);
-      ctx.fillStyle=full?'#22c55e':'#ef4444';
-      ctx.font=`bold ${Math.min(cw,ch)*.36}px Barlow Condensed,sans-serif`;
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(full?'✓':'○',cx+cw/2,cy+ch/2);
-      ctx.font=`${Math.min(cw,ch)*.15}px Share Tech Mono,monospace`;
-      ctx.fillStyle='rgba(255,255,255,.4)';ctx.textAlign='left';ctx.textBaseline='top';
-      ctx.fillText(idx+1,cx+4,cy+4);
+function drawDetectOverlay() {
+  const canvas = document.getElementById('canvas-detect');
+  const ctx    = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const { sx, sy, sw, sh } = S.roi;
+  const cw = sw / S.cols;
+  const ch = sh / S.rows;
+
+  for (let r = 0; r < S.rows; r++) {
+    for (let c = 0; c < S.cols; c++) {
+      const idx  = r * S.cols + c;
+      const full = S.cells[idx];
+      const cx   = sx + c * cw;
+      const cy   = sy + r * ch;
+
+      ctx.fillStyle   = full ? 'rgba(34,197,94,.28)' : 'rgba(239,68,68,.2)';
+      ctx.fillRect(cx, cy, cw, ch);
+      ctx.strokeStyle = full ? '#22c55e' : '#ef4444';
+      ctx.lineWidth   = 2.5;
+      ctx.strokeRect(cx+1, cy+1, cw-2, ch-2);
+
+      // Icon
+      ctx.fillStyle    = full ? '#22c55e' : '#ef4444';
+      ctx.font         = `bold ${Math.min(cw,ch)*.36}px Barlow Condensed,sans-serif`;
+      ctx.textAlign    = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(full ? '✓' : '○', cx + cw/2, cy + ch/2);
+
+      // Cell number
+      ctx.font         = `${Math.min(cw,ch)*.15}px Share Tech Mono,monospace`;
+      ctx.fillStyle    = 'rgba(255,255,255,.4)';
+      ctx.textAlign    = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(idx + 1, cx + 4, cy + 4);
     }
   }
-  ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.setLineDash([10,5]);
-  ctx.strokeRect(sx,sy,sw,sh);ctx.setLineDash([]);
+
+  // ROI border
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth   = 3;
+  ctx.setLineDash([10, 5]);
+  ctx.strokeRect(sx, sy, sw, sh);
+  ctx.setLineDash([]);
 }
 
-function updateHUD(avgDiff){
-  const f=filledCount(),t=totalCells();
-  document.getElementById('hud-filled').textContent=`${f} / ${t}`;
-  const st=document.getElementById('hud-status');
-  if(f===0){st.textContent='VACÍO';st.className='hud-val red'}
-  else if(f===t){st.textContent='COMPLETO';st.className='hud-val green'}
-  else{st.textContent='EN CURSO';st.className='hud-val cyan'}
-  document.querySelectorAll('#mini-grid .mini-cell').forEach((el,i)=>{
-    el.className='mini-cell '+(S.cells[i]?'full':'empty');el.textContent=S.cells[i]?'✓':'○';
+function updateHUD(avgDiff) {
+  const f = filledCount(), t = totalCells();
+  document.getElementById('hud-filled').textContent = `${f} / ${t}`;
+
+  const st = document.getElementById('hud-status');
+  if      (f === 0) { st.textContent = 'VACÍO';    st.className = 'hud-val red';   }
+  else if (f === t) { st.textContent = 'COMPLETO'; st.className = 'hud-val green'; }
+  else              { st.textContent = 'EN CURSO'; st.className = 'hud-val cyan';  }
+
+  document.querySelectorAll('#mini-grid .mini-cell').forEach((el, i) => {
+    el.className  = 'mini-cell ' + (S.cells[i] ? 'full' : 'empty');
+    el.textContent = S.cells[i] ? '✓' : '○';
   });
-  const pct=Math.max(0,Math.min(100,Math.round((1-avgDiff/S.threshold)*100)));
-  const fill=document.getElementById('conf-fill');
-  fill.style.width=pct+'%';fill.style.background=pct>60?'var(--green)':pct>30?'var(--yellow)':'var(--red)';
-  document.getElementById('conf-score').textContent=`dist:${avgDiff.toFixed(3)}`;
 }
 
-function buildMiniGrid(){
-  const g=document.getElementById('mini-grid');
-  g.style.gridTemplateColumns=`repeat(${S.cols},1fr)`;g.innerHTML='';
-  for(let i=0;i<S.rows*S.cols;i++){const d=document.createElement('div');d.className='mini-cell empty';d.textContent='○';g.appendChild(d)}
+function buildMiniGrid() {
+  const g = document.getElementById('mini-grid');
+  g.style.gridTemplateColumns = `repeat(${S.cols},1fr)`;
+  g.innerHTML = '';
+  for (let i = 0; i < S.rows * S.cols; i++) {
+    const d = document.createElement('div');
+    d.className = 'mini-cell empty';
+    d.textContent = '○';
+    g.appendChild(d);
+  }
 }
 
-// ── Complete ───────────────────────────────────────────────
-function triggerComplete(){
+// ════════════════════════════════════════════════════════
+// COMPLETE & RESET
+// ════════════════════════════════════════════════════════
+function triggerComplete() {
   S.completed++;
-  document.getElementById('cfg-done').textContent=S.completed;
-  document.getElementById('c-time').textContent=`Completado ${timeStr()} · Pallet #${S.completed}`;
+  document.getElementById('cfg-done').textContent = S.completed;
+  document.getElementById('c-time').textContent = `Completado ${timeStr()} · Pallet #${S.completed}`;
   document.getElementById('complete-banner').classList.add('show');
-  S.history.unshift({time:timeStr(),num:S.completed});renderHistory();
-  if('vibrate'in navigator)navigator.vibrate([200,100,200]);
+  S.history.unshift({ time: timeStr(), num: S.completed });
+  renderLibrary();
+  if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
 }
 
-function resetDetector(){
-  initCells();buildMiniGrid();S.completedTs=null;S.offscreen=null;
+function resetDetector() {
+  initCells(); buildMiniGrid();
+  S.completedTs = null;
+  S.offscreen   = null;
   document.getElementById('complete-banner').classList.remove('show');
   toast('↺ Listo para el siguiente pallet');
 }
 
-function renderHistory(){
-  const l=document.getElementById('history-list');
-  if(!S.history.length){l.innerHTML='<div style="color:var(--muted);font-size:13px;font-family:monospace">Sin registros.</div>';return}
-  l.innerHTML=S.history.slice(0,10).map(h=>`<div class="hist-item"><div class="hist-dot"></div><div class="hist-lbl">Pallet #${h.num}</div><div class="hist-time">${h.time}</div></div>`).join('');
-}
-
-function goHome(){
-  cancelAnimationFrame(S.animFrame);S.detecting=false;
-  if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;
-  showScreen('home');
-}
-
-function takeSnap(){
-  const vid=document.getElementById('vid-detect');
-  const ov=document.getElementById('canvas-detect');
-  const tmp=document.createElement('canvas');
-  tmp.width=vid.videoWidth;tmp.height=vid.videoHeight;
-  const ctx=tmp.getContext('2d');
-  ctx.drawImage(vid,0,0);ctx.drawImage(ov,0,0,vid.videoWidth,vid.videoHeight);
-  const a=document.createElement('a');a.download=`pallet_${timeStr().replace(/:/g,'')}.png`;a.href=tmp.toDataURL('image/png');a.click();
+function takeSnap() {
+  const vid     = document.getElementById('vid-detect');
+  const overlay = document.getElementById('canvas-detect');
+  const tmp     = document.createElement('canvas');
+  tmp.width     = vid.videoWidth;
+  tmp.height    = vid.videoHeight;
+  const ctx     = tmp.getContext('2d');
+  ctx.drawImage(vid, 0, 0);
+  ctx.drawImage(overlay, 0, 0, vid.videoWidth, vid.videoHeight);
+  const a       = document.createElement('a');
+  a.download    = `pallet_${timeStr().replace(/:/g,'')}.png`;
+  a.href        = tmp.toDataURL('image/png');
+  a.click();
   toast('📷 Captura guardada');
 }
 
-initCells();buildMiniGrid();renderHistory();
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+initCells();
+buildMiniGrid();
+renderLibrary();
 </script>
 </body>
 </html>
