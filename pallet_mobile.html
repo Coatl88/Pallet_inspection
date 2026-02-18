@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pallet Detector">
+<title>Pallet Detector — Mobile</title>
+<style>
+  :root {
+    --bg:       #0a0e1a;
+    --surface:  #111827;
+    --border:   #1e2d45;
+    --green:    #22c55e;
+    --red:      #ef4444;
+    --yellow:   #facc15;
+    --cyan:     #22d3ee;
+    --white:    #f1f5f9;
+    --muted:    #64748b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Barlow Condensed', 'Segoe UI', sans-serif;
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  /* ── SCREENS ──────────────────────────────── */
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: env(safe-area-inset-top, 20px) 24px env(safe-area-inset-bottom, 20px);
+    transition: opacity .35s, transform .35s;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; transform: scale(.97); }
+
+  /* ── HOME SCREEN ────────────────────────── */
+  #home { gap: 28px; text-align: center; background: var(--bg); }
+  .logo-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+  .logo-glow {
+    width: 110px; height: 110px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #0f2027, #1a3a4a);
+    border: 2px solid var(--cyan);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 48px;
+    box-shadow: 0 0 40px rgba(34,211,238,.25), inset 0 0 20px rgba(34,211,238,.05);
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%,100% { box-shadow: 0 0 30px rgba(34,211,238,.2); }
+    50%      { box-shadow: 0 0 60px rgba(34,211,238,.5); }
+  }
+  .app-title { font-size: 38px; font-weight: 900; letter-spacing: -1px; text-transform: uppercase; line-height: 1; }
+  .app-title span { color: var(--cyan); }
+  .app-sub { font-size: 14px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+
+  .info-cards { display: flex; gap: 10px; width: 100%; max-width: 380px; }
+  .info-card {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 10px; text-align: center;
+  }
+  .info-card .ic-icon { font-size: 22px; margin-bottom: 4px; }
+  .info-card .ic-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .info-card .ic-val { font-size: 16px; font-weight: 700; color: var(--cyan); }
+
+  .btn-primary {
+    width: 100%; max-width: 380px;
+    padding: 18px;
+    background: linear-gradient(135deg, #0891b2, #0e7490);
+    border: none; border-radius: 12px;
+    color: #fff; font-size: 18px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 30px rgba(8,145,178,.4);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-primary:active { transform: scale(.97); box-shadow: 0 4px 15px rgba(8,145,178,.3); }
+
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 20px;
+    color: var(--muted); font-size: 14px; cursor: pointer;
+    width: 100%; max-width: 380px;
+    transition: border-color .2s, color .2s;
+  }
+  .btn-ghost:active { border-color: var(--cyan); color: var(--cyan); }
+
+  /* ── CALIBRATION SCREEN ─────────────────── */
+  #calibration { background: #000; padding: 0; }
+  #video {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .cal-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between;
+    padding: env(safe-area-inset-top, 40px) 20px env(safe-area-inset-bottom, 30px);
+    pointer-events: none;
+  }
+  .cal-top {
+    background: rgba(10,14,26,.85);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    text-align: center;
+    backdrop-filter: blur(8px);
+  }
+  .cal-top h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .cal-top p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ROI selector overlay */
+  #roi-canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .cal-bottom {
+    display: flex; gap: 12px; width: 100%;
+    pointer-events: all;
+  }
+  .btn-cal {
+    flex: 1; padding: 16px; border-radius: 10px;
+    font-size: 16px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; border: none; cursor: pointer;
+    transition: transform .15s;
+  }
+  .btn-cal:active { transform: scale(.96); }
+  .btn-confirm { background: var(--green); color: #000; }
+  .btn-cancel  { background: var(--surface); color: var(--white); border: 1px solid var(--border); }
+
+  /* ── DETECTOR SCREEN ────────────────────── */
+  #detector { background: #000; padding: 0; }
+  #video2 {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  #detect-canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+  }
+
+  /* HUD Top */
+  .hud-top {
+    position: absolute;
+    top: env(safe-area-inset-top, 20px);
+    left: 16px; right: 16px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .hud-card {
+    background: rgba(10,14,26,.88);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px;
+    backdrop-filter: blur(10px);
+    flex: 1;
+  }
+  .hud-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+  .hud-val   { font-size: 24px; font-weight: 900; line-height: 1.1; }
+  .hud-val.green { color: var(--green); }
+  .hud-val.red   { color: var(--red); }
+  .hud-val.cyan  { color: var(--cyan); }
+
+  /* HUD Progress */
+  .hud-progress {
+    position: absolute;
+    top: env(safe-area-inset-top, 20px);
+    right: 16px;
+    background: rgba(10,14,26,.88);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px;
+    backdrop-filter: blur(10px);
+    min-width: 90px; text-align: center;
+  }
+
+  /* Mini grid HUD */
+  .hud-grid-wrap {
+    position: absolute;
+    bottom: calc(env(safe-area-inset-bottom, 20px) + 90px);
+    left: 16px;
+    background: rgba(10,14,26,.88);
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px;
+    backdrop-filter: blur(10px);
+  }
+  .hud-grid-label { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
+  .mini-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
+  .mini-cell {
+    width: 28px; height: 28px;
+    border-radius: 4px; border: 2px solid;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    transition: all .3s;
+  }
+  .mini-cell.empty { background: rgba(239,68,68,.15); border-color: var(--red); color: var(--red); }
+  .mini-cell.full  { background: rgba(34,197,94,.2);  border-color: var(--green); color: var(--green); }
+
+  /* Bottom controls */
+  .hud-bottom {
+    position: absolute;
+    bottom: env(safe-area-inset-bottom, 20px);
+    left: 16px; right: 16px;
+    display: flex; gap: 10px;
+  }
+  .hud-btn {
+    flex: 1; padding: 15px 10px;
+    border-radius: 10px; border: none;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer; transition: transform .15s, opacity .15s;
+  }
+  .hud-btn:active { transform: scale(.95); opacity: .8; }
+  .hud-btn.reset  { background: var(--surface); color: var(--white); border: 1px solid var(--border); }
+  .hud-btn.recal  { background: rgba(250,204,21,.15); color: var(--yellow); border: 1px solid rgba(250,204,21,.4); }
+  .hud-btn.shot   { background: rgba(34,211,238,.12); color: var(--cyan); border: 1px solid rgba(34,211,238,.4); }
+
+  /* ── COMPLETE BANNER ────────────────────── */
+  #complete-banner {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.7);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; backdrop-filter: blur(6px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .5s;
+  }
+  #complete-banner.show { opacity: 1; pointer-events: all; }
+  .complete-box {
+    background: rgba(10,30,18,.95);
+    border: 2px solid var(--green);
+    border-radius: 20px;
+    padding: 36px 40px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(34,197,94,.4);
+    animation: scale-in .4s ease;
+  }
+  @keyframes scale-in { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .complete-stars { font-size: 28px; letter-spacing: 8px; animation: blink 1s step-end infinite; color: var(--green); }
+  @keyframes blink { 50% { opacity: .3; } }
+  .complete-title { font-size: 34px; font-weight: 900; color: var(--green); text-transform: uppercase; letter-spacing: 1px; margin: 8px 0 4px; }
+  .complete-sub   { font-size: 13px; color: #86efac; letter-spacing: 1px; }
+  .complete-time  { font-size: 11px; color: var(--muted); margin-top: 10px; font-family: monospace; }
+  .btn-next {
+    margin-top: 20px; padding: 15px 36px;
+    background: var(--green); color: #000;
+    border: none; border-radius: 10px;
+    font-size: 16px; font-weight: 800; letter-spacing: 1px;
+    text-transform: uppercase; cursor: pointer;
+    width: 100%;
+  }
+
+  /* ── TOAST ─────────────────────────────── */
+  #toast {
+    position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-80px);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 20px;
+    font-size: 13px; color: var(--white); letter-spacing: 1px;
+    z-index: 9999; transition: transform .3s ease;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── SETTINGS SCREEN ────────────────────── */
+  #settings {
+    background: var(--bg); gap: 20px; overflow-y: auto;
+    align-items: flex-start; justify-content: flex-start;
+    padding-top: calc(env(safe-area-inset-top,20px) + 20px);
+  }
+  .settings-header { width: 100%; display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+  .back-btn {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; cursor: pointer; flex-shrink: 0;
+  }
+  .settings-title { font-size: 24px; font-weight: 900; text-transform: uppercase; }
+  .setting-row {
+    width: 100%; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .setting-row label { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px; }
+  .setting-row .setting-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  input[type=range] {
+    width: 100%; accent-color: var(--cyan);
+    height: 6px; border-radius: 3px;
+  }
+  .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; font-family: monospace; }
+  .range-val { text-align: center; font-size: 20px; font-weight: 900; color: var(--cyan); margin-top: 4px; font-family: monospace; }
+
+  select {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--white); border-radius: 8px; padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  /* History list */
+  #history-list { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .hist-item {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 14px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .hist-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+  .hist-time { font-family: monospace; font-size: 12px; color: var(--muted); }
+  .hist-label { font-size: 14px; font-weight: 600; flex: 1; }
+
+  @media (prefers-color-scheme: light) { /* keep dark always */ }
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  SCREEN 1 — HOME                                       -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="screen" id="home">
+  <div class="logo-wrap">
+    <div class="logo-glow">📦</div>
+  </div>
+  <div>
+    <div class="app-title">Pallet<br><span>Detector</span></div>
+    <div class="app-sub" style="margin-top:6px;">Visión Artificial · Tiempo Real</div>
+  </div>
+
+  <div class="info-cards">
+    <div class="info-card">
+      <div class="ic-icon">🔲</div>
+      <div class="ic-val" id="cfg-grid">3 × 3</div>
+      <div class="ic-label">Grilla</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon">🎯</div>
+      <div class="ic-val" id="cfg-thresh">0.18</div>
+      <div class="ic-label">Umbral</div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon">✅</div>
+      <div class="ic-val" id="cfg-completed">0</div>
+      <div class="ic-label">Completados</div>
+    </div>
+  </div>
+
+  <button class="btn-primary" onclick="startCamera()">🎥 &nbsp; Iniciar Cámara</button>
+  <button class="btn-ghost"   onclick="showScreen('settings')">⚙️ &nbsp; Configuración &amp; Historial</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  SCREEN 2 — CALIBRATION                                -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="screen hidden" id="calibration">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="roi-canvas"></canvas>
+  <div class="cal-overlay">
+    <div class="cal-top">
+      <h2 id="cal-title">Dibuja la región del pallet</h2>
+      <p  id="cal-desc">Arrastra con el dedo para marcar el área</p>
+    </div>
+    <div class="cal-bottom">
+      <button class="btn-cal btn-cancel"  onclick="goHome()">✕ Cancelar</button>
+      <button class="btn-cal btn-confirm" id="btn-confirm-cal" onclick="confirmCalibration()" disabled style="opacity:.4;">✓ Calibrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  SCREEN 3 — DETECTOR                                   -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="screen hidden" id="detector">
+  <video id="video2" autoplay playsinline muted></video>
+  <canvas id="detect-canvas"></canvas>
+
+  <!-- HUD Top -->
+  <div class="hud-top">
+    <div class="hud-card">
+      <div class="hud-label">Llenado</div>
+      <div class="hud-val cyan" id="hud-filled">0 / 9</div>
+    </div>
+    <div class="hud-card">
+      <div class="hud-label">Estado</div>
+      <div class="hud-val red" id="hud-status">EN CURSO</div>
+    </div>
+  </div>
+
+  <!-- Mini grid -->
+  <div class="hud-grid-wrap">
+    <div class="hud-grid-label">Celdas</div>
+    <div class="mini-grid" id="mini-grid"></div>
+  </div>
+
+  <!-- Bottom controls -->
+  <div class="hud-bottom">
+    <button class="hud-btn reset" onclick="resetDetector()">↺ Reset</button>
+    <button class="hud-btn recal" onclick="recalibrate()">⊕ Recalibrar</button>
+    <button class="hud-btn shot"  onclick="takeSnapshot()">📷</button>
+    <button class="hud-btn reset" onclick="goHome()" style="flex:.6;">✕</button>
+  </div>
+
+  <!-- Complete banner -->
+  <div id="complete-banner">
+    <div class="complete-box">
+      <div class="complete-stars">✦ ✦ ✦</div>
+      <div class="complete-title">Pallet<br>Completo</div>
+      <div class="complete-sub">Retire el pallet y prepare el siguiente</div>
+      <div class="complete-time" id="complete-time"></div>
+      <button class="btn-next" onclick="resetDetector()">→ Siguiente Pallet</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!--  SCREEN 4 — SETTINGS                                   -->
+<!-- ══════════════════════════════════════════════════════ -->
+<div class="screen hidden" id="settings">
+  <div class="settings-header">
+    <div class="back-btn" onclick="showScreen('home')">←</div>
+    <div class="settings-title">Configuración</div>
+  </div>
+
+  <div class="setting-row">
+    <label>Sensibilidad de Detección</label>
+    <div class="setting-desc">Ajusta el umbral de diferencia para marcar una celda como llena. Valores menores = más sensible.</div>
+    <input type="range" id="thresh-slider" min="5" max="40" value="18" oninput="updateThreshold(this.value)">
+    <div class="range-labels"><span>+ Sensible</span><span>– Sensible</span></div>
+    <div class="range-val" id="thresh-display">0.18</div>
+  </div>
+
+  <div class="setting-row">
+    <label>Grilla del Pallet</label>
+    <div class="setting-desc">Selecciona la distribución de celdas a detectar.</div>
+    <select id="grid-select" onchange="updateGrid(this.value)">
+      <option value="2x2">2 × 2 — 4 celdas</option>
+      <option value="3x3" selected>3 × 3 — 9 celdas</option>
+      <option value="3x4">3 × 4 — 12 celdas</option>
+      <option value="4x4">4 × 4 — 16 celdas</option>
+    </select>
+  </div>
+
+  <div class="setting-row">
+    <label>Historial de Pallets</label>
+    <div class="setting-desc">Últimas operaciones completadas en esta sesión.</div>
+    <div id="history-list" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<script>
+// ── State ─────────────────────────────────────────────────
+const state = {
+  stream:       null,
+  rows:         3,
+  cols:         3,
+  threshold:    0.18,
+  roi:          null,      // {x, y, w, h} in video-pixel space
+  baseline:     null,      // ImageData
+  cells:        [],        // flat array of booleans
+  completed:    0,
+  history:      [],
+  animFrame:    null,
+  isDetecting:  false,
+  completedTs:  null,
+  // ROI drawing
+  dragging:     false,
+  dragStart:    null,
+  dragCurrent:  null,
+};
+
+// ── Utilities ──────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function toast(msg, dur = 2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+function pad(n) { return String(n).padStart(2,'0'); }
+function timeStr() {
+  const d = new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function initCells() {
+  state.cells = new Array(state.rows * state.cols).fill(false);
+}
+
+function filledCount() { return state.cells.filter(Boolean).length; }
+function totalCells()  { return state.rows * state.cols; }
+function isComplete()  { return filledCount() === totalCells() && totalCells() > 0; }
+
+// ── Settings ───────────────────────────────────────────────
+function updateThreshold(v) {
+  state.threshold = v / 100;
+  document.getElementById('thresh-display').textContent = state.threshold.toFixed(2);
+  document.getElementById('cfg-thresh').textContent = state.threshold.toFixed(2);
+}
+
+function updateGrid(v) {
+  const [r, c] = v.split('x').map(Number);
+  state.rows = r; state.cols = c;
+  document.getElementById('cfg-grid').textContent = `${r} × ${c}`;
+  initCells();
+  buildMiniGrid();
+}
+
+// ── Camera ─────────────────────────────────────────────────
+async function startCamera() {
+  try {
+    if (state.stream) {
+      state.stream.getTracks().forEach(t => t.stop());
+    }
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+      audio: false
+    });
+    const vid = document.getElementById('video');
+    vid.srcObject = state.stream;
+    await vid.play();
+    showScreen('calibration');
+    initRoiCanvas();
+    toast('Cámara activa. Marca la región del pallet.');
+  } catch(e) {
+    toast('Error al acceder a la cámara: ' + e.message, 4000);
+  }
+}
+
+// ── ROI Canvas ─────────────────────────────────────────────
+function initRoiCanvas() {
+  const canvas = document.getElementById('roi-canvas');
+  const vid    = document.getElementById('video');
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Touch events
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.touches[0];
+    state.dragging    = true;
+    state.dragStart   = { x: t.clientX, y: t.clientY };
+    state.dragCurrent = { x: t.clientX, y: t.clientY };
+    state.roi         = null;
+    document.getElementById('btn-confirm-cal').disabled = true;
+    document.getElementById('btn-confirm-cal').style.opacity = '.4';
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (!state.dragging) return;
+    const t = e.touches[0];
+    state.dragCurrent = { x: t.clientX, y: t.clientY };
+    drawRoiSelection(canvas);
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', e => {
+    e.preventDefault();
+    if (!state.dragging) return;
+    state.dragging = false;
+    finalizeRoi(canvas, vid);
+  }, { passive: false });
+
+  // Mouse events (desktop fallback)
+  canvas.addEventListener('mousedown', e => {
+    state.dragging = true;
+    state.dragStart = { x: e.clientX, y: e.clientY };
+    state.dragCurrent = { x: e.clientX, y: e.clientY };
+    state.roi = null;
+  });
+  canvas.addEventListener('mousemove', e => {
+    if (!state.dragging) return;
+    state.dragCurrent = { x: e.clientX, y: e.clientY };
+    drawRoiSelection(canvas);
+  });
+  canvas.addEventListener('mouseup', e => {
+    if (!state.dragging) return;
+    state.dragging = false;
+    finalizeRoi(canvas, vid);
+  });
+}
+
+function drawRoiSelection(canvas) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!state.dragStart || !state.dragCurrent) return;
+
+  const x1 = Math.min(state.dragStart.x, state.dragCurrent.x);
+  const y1 = Math.min(state.dragStart.y, state.dragCurrent.y);
+  const w  = Math.abs(state.dragCurrent.x - state.dragStart.x);
+  const h  = Math.abs(state.dragCurrent.y - state.dragStart.y);
+
+  // Dim outside
+  ctx.fillStyle = 'rgba(0,0,0,.5)';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.clearRect(x1, y1, w, h);
+
+  // Border
+  ctx.strokeStyle = '#22d3ee';
+  ctx.lineWidth   = 3;
+  ctx.setLineDash([10, 5]);
+  ctx.strokeRect(x1, y1, w, h);
+  ctx.setLineDash([]);
+
+  // Grid preview
+  if (w > 30 && h > 30) {
+    ctx.strokeStyle = 'rgba(34,211,238,.4)';
+    ctx.lineWidth = 1;
+    for (let r = 1; r < state.rows; r++) {
+      const ly = y1 + (h / state.rows) * r;
+      ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x1+w, ly); ctx.stroke();
+    }
+    for (let c = 1; c < state.cols; c++) {
+      const lx = x1 + (w / state.cols) * c;
+      ctx.beginPath(); ctx.moveTo(lx, y1); ctx.lineTo(lx, y1+h); ctx.stroke();
+    }
+  }
+}
+
+function finalizeRoi(canvas, vid) {
+  if (!state.dragStart || !state.dragCurrent) return;
+  const x1 = Math.min(state.dragStart.x, state.dragCurrent.x);
+  const y1 = Math.min(state.dragStart.y, state.dragCurrent.y);
+  const w  = Math.abs(state.dragCurrent.x - state.dragStart.x);
+  const h  = Math.abs(state.dragCurrent.y - state.dragStart.y);
+
+  if (w < 40 || h < 40) { toast('Región muy pequeña. Intenta de nuevo.'); return; }
+
+  // Map screen coords → video pixel coords
+  const vr   = vid.getBoundingClientRect();
+  const scaleX = vid.videoWidth  / vr.width;
+  const scaleY = vid.videoHeight / vr.height;
+  state.roi = {
+    x: Math.round((x1 - vr.left) * scaleX),
+    y: Math.round((y1 - vr.top)  * scaleY),
+    w: Math.round(w * scaleX),
+    h: Math.round(h * scaleY),
+    // screen coords for rendering
+    sx: x1, sy: y1, sw: w, sh: h,
+  };
+
+  drawRoiSelection(canvas); // keep visible
+  const btn = document.getElementById('btn-confirm-cal');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+  document.getElementById('cal-title').textContent = '¿Confirmar esta región?';
+  document.getElementById('cal-desc').textContent  = `${state.rows}×${state.cols} celdas detectadas`;
+}
+
+// ── Calibration ────────────────────────────────────────────
+function confirmCalibration() {
+  if (!state.roi) { toast('Primero selecciona una región.'); return; }
+
+  // Capture baseline frame
+  const vid  = document.getElementById('video');
+  const tmp  = document.createElement('canvas');
+  tmp.width  = vid.videoWidth;
+  tmp.height = vid.videoHeight;
+  const ctx  = tmp.getContext('2d');
+  ctx.drawImage(vid, 0, 0);
+
+  const { x, y, w, h } = state.roi;
+  state.baseline = ctx.getImageData(x, y, w, h);
+
+  initCells();
+  buildMiniGrid();
+  startDetection();
+  showScreen('detector');
+  toast('✓ Calibrado. Detección activa.');
+}
+
+function recalibrate() {
+  cancelAnimationFrame(state.animFrame);
+  state.isDetecting = false;
+  const vid2 = document.getElementById('video2');
+  vid2.srcObject = null;
+  showScreen('calibration');
+  const vid = document.getElementById('video');
+  vid.srcObject = state.stream;
+  vid.play();
+  initRoiCanvas();
+  state.roi = null;
+  const canvas = document.getElementById('roi-canvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  document.getElementById('cal-title').textContent = 'Dibuja la región del pallet';
+  document.getElementById('cal-desc').textContent  = 'Arrastra con el dedo para marcar el área';
+  document.getElementById('btn-confirm-cal').disabled = true;
+  document.getElementById('btn-confirm-cal').style.opacity = '.4';
+}
+
+// ── Detection Loop ─────────────────────────────────────────
+function startDetection() {
+  const vid    = document.getElementById('video2');
+  vid.srcObject = state.stream;
+  vid.play();
+
+  const canvas = document.getElementById('detect-canvas');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  });
+
+  state.isDetecting = true;
+  state.completedTs = null;
+  document.getElementById('complete-banner').classList.remove('show');
+
+  const offscreen = document.createElement('canvas');
+  offscreen.width  = state.roi.w;
+  offscreen.height = state.roi.h;
+  const offCtx = offscreen.getContext('2d');
+
+  function loop() {
+    if (!state.isDetecting) return;
+    state.animFrame = requestAnimationFrame(loop);
+
+    if (vid.readyState < 2) return;
+
+    // Capture current ROI
+    offCtx.drawImage(vid, state.roi.x, state.roi.y, state.roi.w, state.roi.h, 0, 0, state.roi.w, state.roi.h);
+    const current = offCtx.getImageData(0, 0, state.roi.w, state.roi.h);
+
+    // Detect each cell
+    const cw = state.roi.w / state.cols;
+    const ch = state.roi.h / state.rows;
+    const pad = Math.min(cw, ch) * 0.08;
+
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        const idx = r * state.cols + c;
+        const cx  = Math.round(c * cw + pad);
+        const cy  = Math.round(r * ch + pad);
+        const iw  = Math.round(cw - 2*pad);
+        const ih  = Math.round(ch - 2*pad);
+
+        let diffSum = 0;
+        const pixels = iw * ih;
+
+        for (let py = cy; py < cy+ih; py++) {
+          for (let px = cx; px < cx+iw; px++) {
+            const i = (py * state.roi.w + px) * 4;
+            const dr = Math.abs(current.data[i]   - state.baseline.data[i]);
+            const dg = Math.abs(current.data[i+1] - state.baseline.data[i+1]);
+            const db = Math.abs(current.data[i+2] - state.baseline.data[i+2]);
+            diffSum += (dr + dg + db) / 3;
+          }
+        }
+        const score = diffSum / (pixels * 255);
+        state.cells[idx] = score > state.threshold;
+      }
+    }
+
+    // Draw overlay on camera view
+    drawDetectOverlay(canvas, vid);
+    updateHUD();
+
+    // Complete check
+    if (isComplete() && !state.completedTs) {
+      state.completedTs = new Date();
+      triggerComplete();
+    }
+  }
+  loop();
+}
+
+function drawDetectOverlay(canvas, vid) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!state.roi) return;
+
+  const vr = vid.getBoundingClientRect();
+  const sx = state.roi.sx, sy = state.roi.sy;
+  const sw = state.roi.sw, sh = state.roi.sh;
+  const cw = sw / state.cols, ch = sh / state.rows;
+
+  for (let r = 0; r < state.rows; r++) {
+    for (let c = 0; c < state.cols; c++) {
+      const idx  = r * state.cols + c;
+      const full = state.cells[idx];
+      const cx   = sx + c * cw;
+      const cy   = sy + r * ch;
+
+      ctx.fillStyle   = full ? 'rgba(34,197,94,.22)' : 'rgba(239,68,68,.18)';
+      ctx.strokeStyle = full ? '#22c55e' : '#ef4444';
+      ctx.lineWidth   = 2;
+      ctx.fillRect(cx, cy, cw, ch);
+      ctx.strokeRect(cx+1, cy+1, cw-2, ch-2);
+
+      // Icon
+      ctx.fillStyle = full ? '#22c55e' : '#ef4444';
+      ctx.font      = `bold ${Math.min(cw,ch)*0.4}px Barlow Condensed, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(full ? '✓' : '○', cx + cw/2, cy + ch/2);
+
+      // Cell number
+      ctx.font      = `${Math.min(cw,ch)*0.18}px monospace`;
+      ctx.fillStyle = 'rgba(255,255,255,.5)';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(idx+1, cx+5, cy+4);
+    }
+  }
+
+  // ROI border
+  ctx.strokeStyle = '#facc15';
+  ctx.lineWidth   = 3;
+  ctx.setLineDash([10,5]);
+  ctx.strokeRect(sx, sy, sw, sh);
+  ctx.setLineDash([]);
+}
+
+function updateHUD() {
+  const filled = filledCount();
+  const total  = totalCells();
+  document.getElementById('hud-filled').textContent = `${filled} / ${total}`;
+  const statusEl = document.getElementById('hud-status');
+  if (filled === 0) {
+    statusEl.textContent = 'VACÍO'; statusEl.className = 'hud-val red';
+  } else if (filled === total) {
+    statusEl.textContent = 'COMPLETO'; statusEl.className = 'hud-val green';
+  } else {
+    statusEl.textContent = 'EN CURSO'; statusEl.className = 'hud-val cyan';
+  }
+
+  // Mini grid
+  const cells = document.querySelectorAll('#mini-grid .mini-cell');
+  cells.forEach((el, i) => {
+    el.className = 'mini-cell ' + (state.cells[i] ? 'full' : 'empty');
+    el.textContent = state.cells[i] ? '✓' : '○';
+  });
+}
+
+function buildMiniGrid() {
+  const grid = document.getElementById('mini-grid');
+  grid.style.gridTemplateColumns = `repeat(${state.cols},1fr)`;
+  grid.innerHTML = '';
+  for (let i = 0; i < state.rows * state.cols; i++) {
+    const d = document.createElement('div');
+    d.className = 'mini-cell empty';
+    d.textContent = '○';
+    grid.appendChild(d);
+  }
+}
+
+// ── Complete ───────────────────────────────────────────────
+function triggerComplete() {
+  state.completed++;
+  document.getElementById('cfg-completed').textContent = state.completed;
+  document.getElementById('complete-time').textContent =
+    `Completado a las ${timeStr()} · Pallet #${state.completed}`;
+  document.getElementById('complete-banner').classList.add('show');
+
+  // Add to history
+  state.history.unshift({ time: timeStr(), num: state.completed });
+  renderHistory();
+
+  // Vibrate if supported
+  if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (state.history.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px;font-family:monospace;">Sin registros aún.</div>';
+    return;
+  }
+  list.innerHTML = state.history.slice(0,10).map(h =>
+    `<div class="hist-item">
+      <div class="hist-dot"></div>
+      <div class="hist-label">Pallet #${h.num} completado</div>
+      <div class="hist-time">${h.time}</div>
+    </div>`
+  ).join('');
+}
+
+// ── Reset & Navigation ─────────────────────────────────────
+function resetDetector() {
+  initCells();
+  buildMiniGrid();
+  state.completedTs = null;
+  state.baseline    = null;
+  document.getElementById('complete-banner').classList.remove('show');
+  // Re-capture baseline
+  captureBaseline();
+  toast('↺ Pallet reseteado. Baseline recapturada.');
+}
+
+function captureBaseline() {
+  const vid = document.getElementById('video2');
+  if (vid.readyState < 2 || !state.roi) return;
+  const tmp = document.createElement('canvas');
+  tmp.width = state.roi.w; tmp.height = state.roi.h;
+  const ctx = tmp.getContext('2d');
+  ctx.drawImage(vid, state.roi.x, state.roi.y, state.roi.w, state.roi.h, 0, 0, state.roi.w, state.roi.h);
+  state.baseline = ctx.getImageData(0, 0, state.roi.w, state.roi.h);
+}
+
+function goHome() {
+  cancelAnimationFrame(state.animFrame);
+  state.isDetecting = false;
+  if (state.stream) state.stream.getTracks().forEach(t => t.stop());
+  state.stream = null;
+  showScreen('home');
+}
+
+function takeSnapshot() {
+  const vid    = document.getElementById('video2');
+  const canvas = document.getElementById('detect-canvas');
+  const tmp    = document.createElement('canvas');
+  tmp.width    = vid.videoWidth;
+  tmp.height   = vid.videoHeight;
+  const ctx    = tmp.getContext('2d');
+  ctx.drawImage(vid, 0, 0);
+  // Overlay
+  ctx.drawImage(canvas, 0, 0, vid.videoWidth, vid.videoHeight);
+  const link   = document.createElement('a');
+  link.download = `pallet_${timeStr().replace(/:/g,'')}.png`;
+  link.href    = tmp.toDataURL('image/png');
+  link.click();
+  toast('📷 Captura guardada');
+}
+
+// ── Init ───────────────────────────────────────────────────
+initCells();
+buildMiniGrid();
+renderHistory();
+</script>
+</body>
+</html>
