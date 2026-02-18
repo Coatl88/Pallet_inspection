@@ -7,438 +7,344 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Pallet Detector">
-<title>Pallet Detector — Mobile</title>
+<title>Pallet Detector</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg:       #0a0e1a;
-    --surface:  #111827;
-    --border:   #1e2d45;
-    --green:    #22c55e;
-    --red:      #ef4444;
-    --yellow:   #facc15;
-    --cyan:     #22d3ee;
-    --white:    #f1f5f9;
-    --muted:    #64748b;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg:      #0a0e1a;
+  --surf:    #111827;
+  --border:  #1e2d45;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --yellow:  #facc15;
+  --cyan:    #22d3ee;
+  --white:   #f1f5f9;
+  --muted:   #64748b;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--white);
+  font-family:'Barlow Condensed','Segoe UI',sans-serif;overflow:hidden;touch-action:none}
 
-  html, body {
-    width: 100%; height: 100%;
-    background: var(--bg);
-    color: var(--white);
-    font-family: 'Barlow Condensed', 'Segoe UI', sans-serif;
-    overflow: hidden;
-    touch-action: none;
-  }
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:env(safe-area-inset-top,20px) 20px env(safe-area-inset-bottom,20px);
+  transition:opacity .3s,transform .3s}
+.screen.hidden{opacity:0;pointer-events:none;transform:scale(.97)}
 
-  /* ── SCREENS ──────────────────────────────── */
-  .screen {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: env(safe-area-inset-top, 20px) 24px env(safe-area-inset-bottom, 20px);
-    transition: opacity .35s, transform .35s;
-  }
-  .screen.hidden { opacity: 0; pointer-events: none; transform: scale(.97); }
+/* ── HOME ──────────────────────────────────────────────── */
+#home{gap:20px;text-align:center;background:var(--bg)}
+.logo-glow{width:96px;height:96px;border-radius:22px;
+  background:linear-gradient(135deg,#0f2027,#1a3a4a);
+  border:2px solid var(--cyan);display:flex;align-items:center;
+  justify-content:center;font-size:42px;
+  box-shadow:0 0 40px rgba(34,211,238,.3);
+  animation:pglow 3s ease-in-out infinite}
+@keyframes pglow{0%,100%{box-shadow:0 0 28px rgba(34,211,238,.2)}50%{box-shadow:0 0 55px rgba(34,211,238,.5)}}
+.app-title{font-size:40px;font-weight:900;letter-spacing:-1px;text-transform:uppercase;line-height:1}
+.app-title span{color:var(--cyan)}
+.app-sub{font-size:13px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.info-cards{display:flex;gap:8px;width:100%;max-width:360px}
+.info-card{flex:1;background:var(--surf);border:1px solid var(--border);
+  border-radius:10px;padding:11px 8px;text-align:center}
+.ic-icon{font-size:20px;margin-bottom:3px}
+.ic-val{font-size:16px;font-weight:700;color:var(--cyan)}
+.ic-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.btn-primary{width:100%;max-width:360px;padding:16px;
+  background:linear-gradient(135deg,#0891b2,#0e7490);
+  border:none;border-radius:12px;color:#fff;font-size:17px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+  box-shadow:0 8px 28px rgba(8,145,178,.4);transition:transform .15s}
+.btn-primary:active{transform:scale(.97)}
+.btn-ghost{background:transparent;border:1px solid var(--border);border-radius:10px;
+  padding:12px 20px;color:var(--muted);font-size:14px;cursor:pointer;
+  width:100%;max-width:360px;transition:border-color .2s,color .2s}
+.btn-ghost:active{border-color:var(--cyan);color:var(--cyan)}
 
-  /* ── HOME SCREEN ────────────────────────── */
-  #home { gap: 28px; text-align: center; background: var(--bg); }
-  .logo-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
-  .logo-glow {
-    width: 110px; height: 110px;
-    border-radius: 24px;
-    background: linear-gradient(135deg, #0f2027, #1a3a4a);
-    border: 2px solid var(--cyan);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 48px;
-    box-shadow: 0 0 40px rgba(34,211,238,.25), inset 0 0 20px rgba(34,211,238,.05);
-    animation: pulse-glow 3s ease-in-out infinite;
-  }
-  @keyframes pulse-glow {
-    0%,100% { box-shadow: 0 0 30px rgba(34,211,238,.2); }
-    50%      { box-shadow: 0 0 60px rgba(34,211,238,.5); }
-  }
-  .app-title { font-size: 38px; font-weight: 900; letter-spacing: -1px; text-transform: uppercase; line-height: 1; }
-  .app-title span { color: var(--cyan); }
-  .app-sub { font-size: 14px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; }
+/* ── SHARED CAM ────────────────────────────────────────── */
+.cam-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-canvas{position:absolute;inset:0;width:100%;height:100%}
 
-  .info-cards { display: flex; gap: 10px; width: 100%; max-width: 380px; }
-  .info-card {
-    flex: 1; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px 10px; text-align: center;
-  }
-  .info-card .ic-icon { font-size: 22px; margin-bottom: 4px; }
-  .info-card .ic-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-  .info-card .ic-val { font-size: 16px; font-weight: 700; color: var(--cyan); }
+/* ── STEP 1 ROI ────────────────────────────────────────── */
+#step-roi{background:#000;padding:0}
+.roi-ui{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;pointer-events:none;
+  padding:env(safe-area-inset-top,40px) 14px env(safe-area-inset-bottom,22px)}
+.top-card{background:rgba(10,14,26,.9);border:1px solid var(--border);
+  border-radius:12px;padding:12px 16px;text-align:center;backdrop-filter:blur(8px)}
+.top-card h2{font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.top-card p{font-size:11px;color:var(--muted);margin-top:3px}
+.bottom-row{display:flex;gap:10px;width:100%;pointer-events:all}
+.btn-cam{flex:1;padding:15px;border-radius:10px;font-size:14px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;border:none;cursor:pointer;transition:transform .15s}
+.btn-cam:active{transform:scale(.96)}
+.btn-ok{background:var(--cyan);color:#000}
+.btn-ok:disabled{opacity:.35;pointer-events:none}
+.btn-cancel{background:var(--surf);color:var(--white);border:1px solid var(--border)}
 
-  .btn-primary {
-    width: 100%; max-width: 380px;
-    padding: 18px;
-    background: linear-gradient(135deg, #0891b2, #0e7490);
-    border: none; border-radius: 12px;
-    color: #fff; font-size: 18px; font-weight: 700;
-    letter-spacing: 2px; text-transform: uppercase;
-    cursor: pointer;
-    box-shadow: 0 8px 30px rgba(8,145,178,.4);
-    transition: transform .15s, box-shadow .15s;
-  }
-  .btn-primary:active { transform: scale(.97); box-shadow: 0 4px 15px rgba(8,145,178,.3); }
+/* ── STEP 2 & 3 TEACH ──────────────────────────────────── */
+#step-empty,#step-full{background:#000;padding:0}
+.teach-ui{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:space-between;
+  padding:env(safe-area-inset-top,36px) 14px env(safe-area-inset-bottom,22px)}
+.teach-card{background:rgba(10,14,26,.92);border:2px solid;border-radius:14px;
+  padding:14px 18px;text-align:center;backdrop-filter:blur(10px);width:100%}
+.teach-card.card-red{border-color:var(--red)}
+.teach-card.card-green{border-color:var(--green)}
+.teach-icon{font-size:34px;margin-bottom:5px}
+.teach-title{font-size:19px;font-weight:900;text-transform:uppercase;letter-spacing:1px}
+.teach-sub{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4}
 
-  .btn-ghost {
-    background: transparent; border: 1px solid var(--border);
-    border-radius: 10px; padding: 12px 20px;
-    color: var(--muted); font-size: 14px; cursor: pointer;
-    width: 100%; max-width: 380px;
-    transition: border-color .2s, color .2s;
-  }
-  .btn-ghost:active { border-color: var(--cyan); color: var(--cyan); }
+/* Preview thumbnail */
+.preview-row{display:flex;gap:12px;margin-top:12px;align-items:flex-start}
+.preview-thumb{width:72px;height:72px;border-radius:10px;border:2px solid;
+  overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--muted);text-align:center}
+.preview-thumb.red{border-color:var(--red)}
+.preview-thumb.green{border-color:var(--green)}
+.preview-thumb img{width:100%;height:100%;object-fit:cover}
+.preview-info{flex:1;display:flex;flex-direction:column;gap:5px;padding-top:4px}
+.prev-status{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.prev-status.ok{color:var(--green)}.prev-status.wait{color:var(--muted)}
+.prev-hint{font-size:11px;color:var(--muted);line-height:1.3}
 
-  /* ── CALIBRATION SCREEN ─────────────────── */
-  #calibration { background: #000; padding: 0; }
-  #video {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    object-fit: cover;
-  }
-  .cal-overlay {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: space-between;
-    padding: env(safe-area-inset-top, 40px) 20px env(safe-area-inset-bottom, 30px);
-    pointer-events: none;
-  }
-  .cal-top {
-    background: rgba(10,14,26,.85);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 20px;
-    text-align: center;
-    backdrop-filter: blur(8px);
-  }
-  .cal-top h2 { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-  .cal-top p  { font-size: 12px; color: var(--muted); margin-top: 2px; }
+/* Crosshair */
+.xhair{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+.xh-ring{width:64px;height:64px;border:2px solid;border-radius:50%;
+  animation:xspin 4s linear infinite}
+.xh-ring.red{border-color:var(--red)}
+.xh-ring.green{border-color:var(--green)}
+@keyframes xspin{to{transform:rotate(360deg)}}
+.xh-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:6px;height:6px;border-radius:50%}
+.xh-dot.red{background:var(--red)}.xh-dot.green{background:var(--green)}
 
-  /* ROI selector overlay */
-  #roi-canvas {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    cursor: crosshair;
-    touch-action: none;
-  }
-  .cal-bottom {
-    display: flex; gap: 12px; width: 100%;
-    pointer-events: all;
-  }
-  .btn-cal {
-    flex: 1; padding: 16px; border-radius: 10px;
-    font-size: 16px; font-weight: 700; letter-spacing: 1px;
-    text-transform: uppercase; border: none; cursor: pointer;
-    transition: transform .15s;
-  }
-  .btn-cal:active { transform: scale(.96); }
-  .btn-confirm { background: var(--green); color: #000; }
-  .btn-cancel  { background: var(--surface); color: var(--white); border: 1px solid var(--border); }
+/* ── STEP 4 DETECTOR ───────────────────────────────────── */
+#step-detect{background:#000;padding:0}
+.hud-top{position:absolute;top:env(safe-area-inset-top,14px);left:10px;right:10px;display:flex;gap:8px}
+.hud-card{flex:1;background:rgba(10,14,26,.88);border:1px solid var(--border);
+  border-radius:10px;padding:8px 12px;backdrop-filter:blur(10px)}
+.hud-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
+.hud-val{font-size:22px;font-weight:900;line-height:1.1}
+.hud-val.green{color:var(--green)}.hud-val.red{color:var(--red)}.hud-val.cyan{color:var(--cyan)}
+.hud-grid-wrap{position:absolute;background:rgba(10,14,26,.88);
+  border:1px solid var(--border);border-radius:10px;padding:8px;
+  backdrop-filter:blur(10px);bottom:calc(env(safe-area-inset-bottom,14px) + 78px);left:10px}
+.hud-grid-lbl{font-size:9px;color:var(--muted);letter-spacing:1.5px;
+  text-transform:uppercase;margin-bottom:5px}
+.mini-grid{display:grid;gap:3px}
+.mini-cell{width:26px;height:26px;border-radius:4px;border:2px solid;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;transition:all .3s}
+.mini-cell.empty{background:rgba(239,68,68,.15);border-color:var(--red);color:var(--red)}
+.mini-cell.full{background:rgba(34,197,94,.2);border-color:var(--green);color:var(--green)}
+.conf-wrap{position:absolute;bottom:calc(env(safe-area-inset-bottom,14px) + 78px);right:10px;
+  background:rgba(10,14,26,.88);border:1px solid var(--border);border-radius:10px;
+  padding:8px 10px;backdrop-filter:blur(10px);min-width:82px}
+.conf-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.conf-track{background:#1e293b;height:6px;border-radius:3px;overflow:hidden;margin-bottom:3px}
+.conf-fill{height:100%;border-radius:3px;transition:width .4s}
+.conf-score{font-size:10px;font-family:'Share Tech Mono',monospace;color:var(--muted)}
+.hud-bottom{position:absolute;bottom:env(safe-area-inset-bottom,14px);
+  left:10px;right:10px;display:flex;gap:8px}
+.hud-btn{flex:1;padding:14px 4px;border-radius:10px;border:none;font-size:12px;
+  font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:transform .15s}
+.hud-btn:active{transform:scale(.95)}
+.hud-btn.b-reset{background:var(--surf);color:var(--white);border:1px solid var(--border)}
+.hud-btn.b-recal{background:rgba(250,204,21,.1);color:var(--yellow);border:1px solid rgba(250,204,21,.35)}
+.hud-btn.b-snap{background:rgba(34,211,238,.1);color:var(--cyan);border:1px solid rgba(34,211,238,.35)}
+.hud-btn.b-home{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.3);flex:.6}
 
-  /* ── DETECTOR SCREEN ────────────────────── */
-  #detector { background: #000; padding: 0; }
-  #video2 {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    object-fit: cover;
-  }
-  #detect-canvas {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-  }
+/* ── COMPLETE ──────────────────────────────────────────── */
+#complete-banner{position:absolute;inset:0;background:rgba(0,0,0,.78);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .5s}
+#complete-banner.show{opacity:1;pointer-events:all}
+.c-box{background:rgba(5,20,12,.97);border:2px solid var(--green);border-radius:20px;
+  padding:32px;text-align:center;width:86%;
+  box-shadow:0 0 60px rgba(34,197,94,.4);animation:scIn .4s ease}
+@keyframes scIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.c-stars{font-size:26px;letter-spacing:8px;color:var(--green);animation:blnk 1s step-end infinite}
+@keyframes blnk{50%{opacity:.3}}
+.c-title{font-size:34px;font-weight:900;color:var(--green);text-transform:uppercase;
+  letter-spacing:1px;margin:8px 0 4px;line-height:1}
+.c-sub{font-size:13px;color:#86efac;letter-spacing:1px}
+.c-time{font-size:11px;color:var(--muted);margin-top:8px;font-family:'Share Tech Mono',monospace}
+.btn-next{margin-top:16px;padding:14px;width:100%;background:var(--green);color:#000;
+  border:none;border-radius:10px;font-size:16px;font-weight:800;letter-spacing:1px;
+  text-transform:uppercase;cursor:pointer}
 
-  /* HUD Top */
-  .hud-top {
-    position: absolute;
-    top: env(safe-area-inset-top, 20px);
-    left: 16px; right: 16px;
-    display: flex; gap: 10px; align-items: flex-start;
-  }
-  .hud-card {
-    background: rgba(10,14,26,.88);
-    border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 14px;
-    backdrop-filter: blur(10px);
-    flex: 1;
-  }
-  .hud-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
-  .hud-val   { font-size: 24px; font-weight: 900; line-height: 1.1; }
-  .hud-val.green { color: var(--green); }
-  .hud-val.red   { color: var(--red); }
-  .hud-val.cyan  { color: var(--cyan); }
+/* ── TOAST ─────────────────────────────────────────────── */
+#toast{position:fixed;bottom:38px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--surf);border:1px solid var(--border);border-radius:8px;
+  padding:10px 20px;font-size:13px;color:var(--white);letter-spacing:1px;
+  z-index:9999;transition:transform .3s;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+#toast.show{transform:translateX(-50%) translateY(0)}
 
-  /* HUD Progress */
-  .hud-progress {
-    position: absolute;
-    top: env(safe-area-inset-top, 20px);
-    right: 16px;
-    background: rgba(10,14,26,.88);
-    border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 14px;
-    backdrop-filter: blur(10px);
-    min-width: 90px; text-align: center;
-  }
-
-  /* Mini grid HUD */
-  .hud-grid-wrap {
-    position: absolute;
-    bottom: calc(env(safe-area-inset-bottom, 20px) + 90px);
-    left: 16px;
-    background: rgba(10,14,26,.88);
-    border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px;
-    backdrop-filter: blur(10px);
-  }
-  .hud-grid-label { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px; }
-  .mini-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 3px; }
-  .mini-cell {
-    width: 28px; height: 28px;
-    border-radius: 4px; border: 2px solid;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 700;
-    transition: all .3s;
-  }
-  .mini-cell.empty { background: rgba(239,68,68,.15); border-color: var(--red); color: var(--red); }
-  .mini-cell.full  { background: rgba(34,197,94,.2);  border-color: var(--green); color: var(--green); }
-
-  /* Bottom controls */
-  .hud-bottom {
-    position: absolute;
-    bottom: env(safe-area-inset-bottom, 20px);
-    left: 16px; right: 16px;
-    display: flex; gap: 10px;
-  }
-  .hud-btn {
-    flex: 1; padding: 15px 10px;
-    border-radius: 10px; border: none;
-    font-size: 13px; font-weight: 700;
-    letter-spacing: 1px; text-transform: uppercase;
-    cursor: pointer; transition: transform .15s, opacity .15s;
-  }
-  .hud-btn:active { transform: scale(.95); opacity: .8; }
-  .hud-btn.reset  { background: var(--surface); color: var(--white); border: 1px solid var(--border); }
-  .hud-btn.recal  { background: rgba(250,204,21,.15); color: var(--yellow); border: 1px solid rgba(250,204,21,.4); }
-  .hud-btn.shot   { background: rgba(34,211,238,.12); color: var(--cyan); border: 1px solid rgba(34,211,238,.4); }
-
-  /* ── COMPLETE BANNER ────────────────────── */
-  #complete-banner {
-    position: absolute; inset: 0;
-    background: rgba(0,0,0,.7);
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    gap: 12px; backdrop-filter: blur(6px);
-    opacity: 0; pointer-events: none;
-    transition: opacity .5s;
-  }
-  #complete-banner.show { opacity: 1; pointer-events: all; }
-  .complete-box {
-    background: rgba(10,30,18,.95);
-    border: 2px solid var(--green);
-    border-radius: 20px;
-    padding: 36px 40px;
-    text-align: center;
-    box-shadow: 0 0 60px rgba(34,197,94,.4);
-    animation: scale-in .4s ease;
-  }
-  @keyframes scale-in { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .complete-stars { font-size: 28px; letter-spacing: 8px; animation: blink 1s step-end infinite; color: var(--green); }
-  @keyframes blink { 50% { opacity: .3; } }
-  .complete-title { font-size: 34px; font-weight: 900; color: var(--green); text-transform: uppercase; letter-spacing: 1px; margin: 8px 0 4px; }
-  .complete-sub   { font-size: 13px; color: #86efac; letter-spacing: 1px; }
-  .complete-time  { font-size: 11px; color: var(--muted); margin-top: 10px; font-family: monospace; }
-  .btn-next {
-    margin-top: 20px; padding: 15px 36px;
-    background: var(--green); color: #000;
-    border: none; border-radius: 10px;
-    font-size: 16px; font-weight: 800; letter-spacing: 1px;
-    text-transform: uppercase; cursor: pointer;
-    width: 100%;
-  }
-
-  /* ── TOAST ─────────────────────────────── */
-  #toast {
-    position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-80px);
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; padding: 10px 20px;
-    font-size: 13px; color: var(--white); letter-spacing: 1px;
-    z-index: 9999; transition: transform .3s ease;
-    white-space: nowrap;
-  }
-  #toast.show { transform: translateX(-50%) translateY(0); }
-
-  /* ── SETTINGS SCREEN ────────────────────── */
-  #settings {
-    background: var(--bg); gap: 20px; overflow-y: auto;
-    align-items: flex-start; justify-content: flex-start;
-    padding-top: calc(env(safe-area-inset-top,20px) + 20px);
-  }
-  .settings-header { width: 100%; display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
-  .back-btn {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; width: 40px; height: 40px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 18px; cursor: pointer; flex-shrink: 0;
-  }
-  .settings-title { font-size: 24px; font-weight: 900; text-transform: uppercase; }
-  .setting-row {
-    width: 100%; background: var(--surface); border: 1px solid var(--border);
-    border-radius: 10px; padding: 16px;
-  }
-  .setting-row label { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px; }
-  .setting-row .setting-desc { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-  input[type=range] {
-    width: 100%; accent-color: var(--cyan);
-    height: 6px; border-radius: 3px;
-  }
-  .range-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; font-family: monospace; }
-  .range-val { text-align: center; font-size: 20px; font-weight: 900; color: var(--cyan); margin-top: 4px; font-family: monospace; }
-
-  select {
-    width: 100%; background: var(--bg); border: 1px solid var(--border);
-    color: var(--white); border-radius: 8px; padding: 10px 12px;
-    font-size: 14px;
-  }
-
-  /* History list */
-  #history-list { width: 100%; display: flex; flex-direction: column; gap: 8px; }
-  .hist-item {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 8px; padding: 10px 14px;
-    display: flex; align-items: center; gap: 12px;
-  }
-  .hist-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
-  .hist-time { font-family: monospace; font-size: 12px; color: var(--muted); }
-  .hist-label { font-size: 14px; font-weight: 600; flex: 1; }
-
-  @media (prefers-color-scheme: light) { /* keep dark always */ }
+/* ── SETTINGS ──────────────────────────────────────────── */
+#settings{background:var(--bg);gap:14px;overflow-y:auto;
+  align-items:flex-start;justify-content:flex-start;
+  padding-top:calc(env(safe-area-inset-top,20px) + 14px)}
+.set-hdr{width:100%;display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.back-btn{background:var(--surf);border:1px solid var(--border);border-radius:8px;
+  width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;flex-shrink:0}
+.set-title{font-size:24px;font-weight:900;text-transform:uppercase}
+.set-row{width:100%;background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:14px}
+.set-row label{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:4px}
+.set-desc{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+.range-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:3px}
+.range-val{text-align:center;font-size:20px;font-weight:900;color:var(--cyan);font-family:'Share Tech Mono',monospace}
+select{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--white);
+  border-radius:8px;padding:10px;font-size:14px}
+#history-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.hist-item{background:var(--bg);border:1px solid var(--border);border-radius:8px;
+  padding:9px 12px;display:flex;align-items:center;gap:10px}
+.hist-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+.hist-time{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)}
+.hist-lbl{font-size:13px;font-weight:600;flex:1}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;900&display=swap" rel="stylesheet">
 </head>
 <body>
 
-<!-- ══════════════════════════════════════════════════════ -->
-<!--  SCREEN 1 — HOME                                       -->
-<!-- ══════════════════════════════════════════════════════ -->
+<!-- ══ HOME ═══════════════════════════════════════════════ -->
 <div class="screen" id="home">
-  <div class="logo-wrap">
-    <div class="logo-glow">📦</div>
-  </div>
+  <div class="logo-glow">📦</div>
   <div>
     <div class="app-title">Pallet<br><span>Detector</span></div>
-    <div class="app-sub" style="margin-top:6px;">Visión Artificial · Tiempo Real</div>
+    <div class="app-sub">Visión Artificial · Tiempo Real</div>
   </div>
-
   <div class="info-cards">
-    <div class="info-card">
-      <div class="ic-icon">🔲</div>
-      <div class="ic-val" id="cfg-grid">3 × 3</div>
-      <div class="ic-label">Grilla</div>
-    </div>
-    <div class="info-card">
-      <div class="ic-icon">🎯</div>
-      <div class="ic-val" id="cfg-thresh">0.18</div>
-      <div class="ic-label">Umbral</div>
-    </div>
-    <div class="info-card">
-      <div class="ic-icon">✅</div>
-      <div class="ic-val" id="cfg-completed">0</div>
-      <div class="ic-label">Completados</div>
-    </div>
+    <div class="info-card"><div class="ic-icon">🔲</div><div class="ic-val" id="cfg-grid">3×3</div><div class="ic-label">Grilla</div></div>
+    <div class="info-card"><div class="ic-icon">🎯</div><div class="ic-val" id="cfg-thresh">0.30</div><div class="ic-label">Umbral</div></div>
+    <div class="info-card"><div class="ic-icon">✅</div><div class="ic-val" id="cfg-done">0</div><div class="ic-label">Completados</div></div>
   </div>
-
-  <button class="btn-primary" onclick="startCamera()">🎥 &nbsp; Iniciar Cámara</button>
+  <button class="btn-primary" onclick="startFlow()">🎥 &nbsp; Iniciar Calibración</button>
   <button class="btn-ghost"   onclick="showScreen('settings')">⚙️ &nbsp; Configuración &amp; Historial</button>
 </div>
 
-<!-- ══════════════════════════════════════════════════════ -->
-<!--  SCREEN 2 — CALIBRATION                                -->
-<!-- ══════════════════════════════════════════════════════ -->
-<div class="screen hidden" id="calibration">
-  <video id="video" autoplay playsinline muted></video>
-  <canvas id="roi-canvas"></canvas>
-  <div class="cal-overlay">
-    <div class="cal-top">
-      <h2 id="cal-title">Dibuja la región del pallet</h2>
-      <p  id="cal-desc">Arrastra con el dedo para marcar el área</p>
+<!-- ══ STEP 1 — ROI ════════════════════════════════════════ -->
+<div class="screen hidden" id="step-roi">
+  <video id="vid-roi" class="cam-video" autoplay playsinline muted></video>
+  <canvas id="canvas-roi" class="cam-canvas" style="touch-action:none"></canvas>
+  <div class="roi-ui">
+    <div class="top-card">
+      <h2 id="roi-title">① Selecciona el área del pallet</h2>
+      <p  id="roi-desc">Arrastra con el dedo para marcar toda la zona de celdas</p>
     </div>
-    <div class="cal-bottom">
-      <button class="btn-cal btn-cancel"  onclick="goHome()">✕ Cancelar</button>
-      <button class="btn-cal btn-confirm" id="btn-confirm-cal" onclick="confirmCalibration()" disabled style="opacity:.4;">✓ Calibrar</button>
+    <div class="bottom-row">
+      <button class="btn-cam btn-cancel" onclick="goHome()">✕ Salir</button>
+      <button class="btn-cam btn-ok" id="btn-roi-ok" onclick="goToTeachEmpty()" disabled>Siguiente →</button>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════════════ -->
-<!--  SCREEN 3 — DETECTOR                                   -->
-<!-- ══════════════════════════════════════════════════════ -->
-<div class="screen hidden" id="detector">
-  <video id="video2" autoplay playsinline muted></video>
-  <canvas id="detect-canvas"></canvas>
-
-  <!-- HUD Top -->
-  <div class="hud-top">
-    <div class="hud-card">
-      <div class="hud-label">Llenado</div>
-      <div class="hud-val cyan" id="hud-filled">0 / 9</div>
+<!-- ══ STEP 2 — ENSEÑAR VACÍO ══════════════════════════════ -->
+<div class="screen hidden" id="step-empty">
+  <video id="vid-empty" class="cam-video" autoplay playsinline muted></video>
+  <canvas id="canvas-empty" class="cam-canvas" style="pointer-events:none"></canvas>
+  <div class="xhair"><div class="xh-ring red"></div><div class="xh-dot red"></div></div>
+  <div class="teach-ui">
+    <div class="teach-card card-red">
+      <div class="teach-icon">🔴</div>
+      <div class="teach-title">Muestra una celda VACÍA</div>
+      <div class="teach-sub">Apunta la cámara a un espacio sin pieza dentro del pallet y captura</div>
+      <div class="preview-row">
+        <div class="preview-thumb red" id="prev-empty"><span style="font-size:10px;padding:4px">Sin muestra</span></div>
+        <div class="preview-info">
+          <div class="prev-status wait" id="status-empty">⏳ Esperando...</div>
+          <div class="prev-hint">El sistema aprenderá cómo se ve un espacio sin pieza</div>
+        </div>
+      </div>
     </div>
-    <div class="hud-card">
-      <div class="hud-label">Estado</div>
-      <div class="hud-val red" id="hud-status">EN CURSO</div>
+    <div class="bottom-row">
+      <button class="btn-cam btn-cancel" onclick="backToRoi()">← Volver</button>
+      <button class="btn-cam btn-ok" onclick="captureEmpty()" style="background:var(--red);color:#fff;flex:1.4">📷 Capturar Vacío</button>
+      <button class="btn-cam btn-ok" id="btn-next-empty" onclick="goToTeachFull()" disabled>Siguiente →</button>
     </div>
   </div>
+</div>
 
-  <!-- Mini grid -->
+<!-- ══ STEP 3 — ENSEÑAR LLENO ══════════════════════════════ -->
+<div class="screen hidden" id="step-full">
+  <video id="vid-full" class="cam-video" autoplay playsinline muted></video>
+  <canvas id="canvas-full" class="cam-canvas" style="pointer-events:none"></canvas>
+  <div class="xhair"><div class="xh-ring green"></div><div class="xh-dot green"></div></div>
+  <div class="teach-ui">
+    <div class="teach-card card-green">
+      <div class="teach-icon">🟢</div>
+      <div class="teach-title">Muestra una celda LLENA</div>
+      <div class="teach-sub">Coloca una pieza real, apunta a ese espacio y captura</div>
+      <div class="preview-row">
+        <div class="preview-thumb green" id="prev-full"><span style="font-size:10px;padding:4px">Sin muestra</span></div>
+        <div class="preview-info">
+          <div class="prev-status wait" id="status-full">⏳ Esperando...</div>
+          <div class="prev-hint">El sistema aprenderá cómo se ve un espacio con pieza</div>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-row">
+      <button class="btn-cam btn-cancel" onclick="backToEmpty()">← Volver</button>
+      <button class="btn-cam btn-ok" onclick="captureFull()" style="background:var(--green);color:#000;flex:1.4">📷 Capturar Lleno</button>
+      <button class="btn-cam btn-ok" id="btn-start-detect" onclick="startDetection()" disabled>✓ Iniciar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STEP 4 — DETECTOR ═══════════════════════════════════ -->
+<div class="screen hidden" id="step-detect">
+  <video id="vid-detect" class="cam-video" autoplay playsinline muted></video>
+  <canvas id="canvas-detect" class="cam-canvas" style="pointer-events:none"></canvas>
+
+  <div class="hud-top">
+    <div class="hud-card"><div class="hud-lbl">Llenado</div><div class="hud-val cyan" id="hud-filled">0 / 9</div></div>
+    <div class="hud-card"><div class="hud-lbl">Estado</div><div class="hud-val red" id="hud-status">VACÍO</div></div>
+  </div>
+
   <div class="hud-grid-wrap">
-    <div class="hud-grid-label">Celdas</div>
+    <div class="hud-grid-lbl">Celdas</div>
     <div class="mini-grid" id="mini-grid"></div>
   </div>
 
-  <!-- Bottom controls -->
-  <div class="hud-bottom">
-    <button class="hud-btn reset" onclick="resetDetector()">↺ Reset</button>
-    <button class="hud-btn recal" onclick="recalibrate()">⊕ Recalibrar</button>
-    <button class="hud-btn shot"  onclick="takeSnapshot()">📷</button>
-    <button class="hud-btn reset" onclick="goHome()" style="flex:.6;">✕</button>
+  <div class="conf-wrap">
+    <div class="conf-lbl">Confianza</div>
+    <div class="conf-track"><div class="conf-fill" id="conf-fill" style="width:0%;background:var(--cyan)"></div></div>
+    <div class="conf-score" id="conf-score">—</div>
   </div>
 
-  <!-- Complete banner -->
+  <div class="hud-bottom">
+    <button class="hud-btn b-reset" onclick="resetDetector()">↺ Reset</button>
+    <button class="hud-btn b-recal" onclick="startFlow()">⊕ Recalibrar</button>
+    <button class="hud-btn b-snap"  onclick="takeSnap()">📷</button>
+    <button class="hud-btn b-home"  onclick="goHome()">✕</button>
+  </div>
+
   <div id="complete-banner">
-    <div class="complete-box">
-      <div class="complete-stars">✦ ✦ ✦</div>
-      <div class="complete-title">Pallet<br>Completo</div>
-      <div class="complete-sub">Retire el pallet y prepare el siguiente</div>
-      <div class="complete-time" id="complete-time"></div>
+    <div class="c-box">
+      <div class="c-stars">✦ ✦ ✦</div>
+      <div class="c-title">Pallet<br>Completo</div>
+      <div class="c-sub">Retire el pallet y prepare el siguiente</div>
+      <div class="c-time" id="c-time"></div>
       <button class="btn-next" onclick="resetDetector()">→ Siguiente Pallet</button>
     </div>
   </div>
 </div>
 
-<!-- ══════════════════════════════════════════════════════ -->
-<!--  SCREEN 4 — SETTINGS                                   -->
-<!-- ══════════════════════════════════════════════════════ -->
+<!-- ══ SETTINGS ════════════════════════════════════════════ -->
 <div class="screen hidden" id="settings">
-  <div class="settings-header">
+  <div class="set-hdr">
     <div class="back-btn" onclick="showScreen('home')">←</div>
-    <div class="settings-title">Configuración</div>
+    <div class="set-title">Configuración</div>
   </div>
-
-  <div class="setting-row">
-    <label>Sensibilidad de Detección</label>
-    <div class="setting-desc">Ajusta el umbral de diferencia para marcar una celda como llena. Valores menores = más sensible.</div>
-    <input type="range" id="thresh-slider" min="5" max="40" value="18" oninput="updateThreshold(this.value)">
-    <div class="range-labels"><span>+ Sensible</span><span>– Sensible</span></div>
-    <div class="range-val" id="thresh-display">0.18</div>
+  <div class="set-row">
+    <label>Umbral de Decisión</label>
+    <div class="set-desc">Distancia máxima entre la celda actual y la muestra "llena" para considerarla llena. Menor = más estricto.</div>
+    <input type="range" id="thresh-slider" min="5" max="60" value="30" oninput="updateThreshold(this.value)">
+    <div class="range-labels"><span>Más estricto</span><span>Más permisivo</span></div>
+    <div class="range-val" id="thresh-display">0.30</div>
   </div>
-
-  <div class="setting-row">
+  <div class="set-row">
     <label>Grilla del Pallet</label>
-    <div class="setting-desc">Selecciona la distribución de celdas a detectar.</div>
+    <div class="set-desc">Distribución de celdas a detectar.</div>
     <select id="grid-select" onchange="updateGrid(this.value)">
       <option value="2x2">2 × 2 — 4 celdas</option>
       <option value="3x3" selected>3 × 3 — 9 celdas</option>
@@ -446,503 +352,357 @@
       <option value="4x4">4 × 4 — 16 celdas</option>
     </select>
   </div>
-
-  <div class="setting-row">
+  <div class="set-row">
     <label>Historial de Pallets</label>
-    <div class="setting-desc">Últimas operaciones completadas en esta sesión.</div>
-    <div id="history-list" style="margin-top:8px;"></div>
+    <div id="history-list"></div>
   </div>
 </div>
 
-<!-- Toast -->
 <div id="toast"></div>
 
-<!-- ══════════════════════════════════════════════════════ -->
 <script>
-// ── State ─────────────────────────────────────────────────
-const state = {
-  stream:       null,
-  rows:         3,
-  cols:         3,
-  threshold:    0.18,
-  roi:          null,      // {x, y, w, h} in video-pixel space
-  baseline:     null,      // ImageData
-  cells:        [],        // flat array of booleans
-  completed:    0,
-  history:      [],
-  animFrame:    null,
-  isDetecting:  false,
-  completedTs:  null,
-  // ROI drawing
-  dragging:     false,
-  dragStart:    null,
-  dragCurrent:  null,
+// ── State ──────────────────────────────────────────────────
+const S={
+  stream:null, rows:3, cols:3, threshold:0.30,
+  roi:null, sampleEmpty:null, sampleFull:null,
+  cells:[], completed:0, history:[],
+  animFrame:null, detecting:false, completedTs:null,
+  drag:false, ds:null, dc:null,
 };
 
-// ── Utilities ──────────────────────────────────────────────
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+// ── Utils ──────────────────────────────────────────────────
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
 }
-
-function toast(msg, dur = 2000) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), dur);
+function toast(msg,dur=2500){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur);
 }
-
-function pad(n) { return String(n).padStart(2,'0'); }
-function timeStr() {
-  const d = new Date();
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-}
-
-function initCells() {
-  state.cells = new Array(state.rows * state.cols).fill(false);
-}
-
-function filledCount() { return state.cells.filter(Boolean).length; }
-function totalCells()  { return state.rows * state.cols; }
-function isComplete()  { return filledCount() === totalCells() && totalCells() > 0; }
+function pad(n){return String(n).padStart(2,'0')}
+function timeStr(){const d=new Date();return`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`}
+function totalCells(){return S.rows*S.cols}
+function filledCount(){return S.cells.filter(Boolean).length}
+function isComplete(){return filledCount()===totalCells()&&totalCells()>0}
+function initCells(){S.cells=new Array(S.rows*S.cols).fill(false)}
 
 // ── Settings ───────────────────────────────────────────────
-function updateThreshold(v) {
-  state.threshold = v / 100;
-  document.getElementById('thresh-display').textContent = state.threshold.toFixed(2);
-  document.getElementById('cfg-thresh').textContent = state.threshold.toFixed(2);
+function updateThreshold(v){
+  S.threshold=v/100;
+  document.getElementById('thresh-display').textContent=S.threshold.toFixed(2);
+  document.getElementById('cfg-thresh').textContent=S.threshold.toFixed(2);
 }
-
-function updateGrid(v) {
-  const [r, c] = v.split('x').map(Number);
-  state.rows = r; state.cols = c;
-  document.getElementById('cfg-grid').textContent = `${r} × ${c}`;
-  initCells();
-  buildMiniGrid();
+function updateGrid(v){
+  const[r,c]=v.split('x').map(Number);S.rows=r;S.cols=c;
+  document.getElementById('cfg-grid').textContent=`${r}×${c}`;
+  initCells();buildMiniGrid();
 }
 
 // ── Camera ─────────────────────────────────────────────────
-async function startCamera() {
-  try {
-    if (state.stream) {
-      state.stream.getTracks().forEach(t => t.stop());
-    }
-    state.stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-      audio: false
-    });
-    const vid = document.getElementById('video');
-    vid.srcObject = state.stream;
-    await vid.play();
-    showScreen('calibration');
-    initRoiCanvas();
-    toast('Cámara activa. Marca la región del pallet.');
-  } catch(e) {
-    toast('Error al acceder a la cámara: ' + e.message, 4000);
+async function getStream(){
+  if(S.stream)S.stream.getTracks().forEach(t=>t.stop());
+  S.stream=await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false
+  });
+}
+async function attachStream(vidId){
+  const v=document.getElementById(vidId);
+  v.srcObject=S.stream;await v.play();return v;
+}
+
+// ── STEP 1: ROI ────────────────────────────────────────────
+async function startFlow(){
+  cancelAnimationFrame(S.animFrame);S.detecting=false;
+  S.roi=null;S.sampleEmpty=null;S.sampleFull=null;
+  S.drag=false;S.ds=null;S.dc=null;
+  try{
+    await getStream();await attachStream('vid-roi');
+    showScreen('step-roi');setupRoiCanvas();
+    document.getElementById('btn-roi-ok').disabled=true;
+    document.getElementById('roi-title').textContent='① Selecciona el área del pallet';
+    document.getElementById('roi-desc').textContent='Arrastra con el dedo para marcar toda la zona de celdas';
+  }catch(e){toast('Error de cámara: '+e.message,4000)}
+}
+
+function setupRoiCanvas(){
+  const c=document.getElementById('canvas-roi');
+  c.width=window.innerWidth;c.height=window.innerHeight;
+  // Remove old listeners by replacing element
+  const nc=c.cloneNode(false);c.parentNode.replaceChild(nc,c);
+  const canvas=nc;
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+
+  function pt(e){const t=e.touches?e.touches[0]:e;return{x:t.clientX,y:t.clientY}}
+  function dn(e){e.preventDefault();S.drag=true;S.ds=pt(e);S.dc=pt(e);S.roi=null;document.getElementById('btn-roi-ok').disabled=true}
+  function mv(e){e.preventDefault();if(!S.drag)return;S.dc=pt(e);drawRoiSel(canvas)}
+  function up(e){e.preventDefault();if(!S.drag)return;S.drag=false;finalRoi(canvas)}
+  canvas.addEventListener('touchstart',dn,{passive:false});
+  canvas.addEventListener('touchmove',mv,{passive:false});
+  canvas.addEventListener('touchend',up,{passive:false});
+  canvas.addEventListener('mousedown',dn);
+  canvas.addEventListener('mousemove',mv);
+  canvas.addEventListener('mouseup',up);
+}
+
+function drawRoiSel(canvas){
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!S.ds||!S.dc)return;
+  const x1=Math.min(S.ds.x,S.dc.x),y1=Math.min(S.ds.y,S.dc.y);
+  const w=Math.abs(S.dc.x-S.ds.x),h=Math.abs(S.dc.y-S.ds.y);
+  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.clearRect(x1,y1,w,h);
+  ctx.strokeStyle='#22d3ee';ctx.lineWidth=3;ctx.setLineDash([10,5]);
+  ctx.strokeRect(x1,y1,w,h);ctx.setLineDash([]);
+  if(w>30&&h>30){
+    ctx.strokeStyle='rgba(34,211,238,.3)';ctx.lineWidth=1;
+    for(let r=1;r<S.rows;r++){const ly=y1+(h/S.rows)*r;ctx.beginPath();ctx.moveTo(x1,ly);ctx.lineTo(x1+w,ly);ctx.stroke()}
+    for(let c=1;c<S.cols;c++){const lx=x1+(w/S.cols)*c;ctx.beginPath();ctx.moveTo(lx,y1);ctx.lineTo(lx,y1+h);ctx.stroke()}
   }
 }
 
-// ── ROI Canvas ─────────────────────────────────────────────
-function initRoiCanvas() {
-  const canvas = document.getElementById('roi-canvas');
-  const vid    = document.getElementById('video');
-
-  function resize() {
-    canvas.width  = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  // Touch events
-  canvas.addEventListener('touchstart', e => {
-    e.preventDefault();
-    const t = e.touches[0];
-    state.dragging    = true;
-    state.dragStart   = { x: t.clientX, y: t.clientY };
-    state.dragCurrent = { x: t.clientX, y: t.clientY };
-    state.roi         = null;
-    document.getElementById('btn-confirm-cal').disabled = true;
-    document.getElementById('btn-confirm-cal').style.opacity = '.4';
-  }, { passive: false });
-
-  canvas.addEventListener('touchmove', e => {
-    e.preventDefault();
-    if (!state.dragging) return;
-    const t = e.touches[0];
-    state.dragCurrent = { x: t.clientX, y: t.clientY };
-    drawRoiSelection(canvas);
-  }, { passive: false });
-
-  canvas.addEventListener('touchend', e => {
-    e.preventDefault();
-    if (!state.dragging) return;
-    state.dragging = false;
-    finalizeRoi(canvas, vid);
-  }, { passive: false });
-
-  // Mouse events (desktop fallback)
-  canvas.addEventListener('mousedown', e => {
-    state.dragging = true;
-    state.dragStart = { x: e.clientX, y: e.clientY };
-    state.dragCurrent = { x: e.clientX, y: e.clientY };
-    state.roi = null;
-  });
-  canvas.addEventListener('mousemove', e => {
-    if (!state.dragging) return;
-    state.dragCurrent = { x: e.clientX, y: e.clientY };
-    drawRoiSelection(canvas);
-  });
-  canvas.addEventListener('mouseup', e => {
-    if (!state.dragging) return;
-    state.dragging = false;
-    finalizeRoi(canvas, vid);
-  });
-}
-
-function drawRoiSelection(canvas) {
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if (!state.dragStart || !state.dragCurrent) return;
-
-  const x1 = Math.min(state.dragStart.x, state.dragCurrent.x);
-  const y1 = Math.min(state.dragStart.y, state.dragCurrent.y);
-  const w  = Math.abs(state.dragCurrent.x - state.dragStart.x);
-  const h  = Math.abs(state.dragCurrent.y - state.dragStart.y);
-
-  // Dim outside
-  ctx.fillStyle = 'rgba(0,0,0,.5)';
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.clearRect(x1, y1, w, h);
-
-  // Border
-  ctx.strokeStyle = '#22d3ee';
-  ctx.lineWidth   = 3;
-  ctx.setLineDash([10, 5]);
-  ctx.strokeRect(x1, y1, w, h);
-  ctx.setLineDash([]);
-
-  // Grid preview
-  if (w > 30 && h > 30) {
-    ctx.strokeStyle = 'rgba(34,211,238,.4)';
-    ctx.lineWidth = 1;
-    for (let r = 1; r < state.rows; r++) {
-      const ly = y1 + (h / state.rows) * r;
-      ctx.beginPath(); ctx.moveTo(x1, ly); ctx.lineTo(x1+w, ly); ctx.stroke();
-    }
-    for (let c = 1; c < state.cols; c++) {
-      const lx = x1 + (w / state.cols) * c;
-      ctx.beginPath(); ctx.moveTo(lx, y1); ctx.lineTo(lx, y1+h); ctx.stroke();
-    }
-  }
-}
-
-function finalizeRoi(canvas, vid) {
-  if (!state.dragStart || !state.dragCurrent) return;
-  const x1 = Math.min(state.dragStart.x, state.dragCurrent.x);
-  const y1 = Math.min(state.dragStart.y, state.dragCurrent.y);
-  const w  = Math.abs(state.dragCurrent.x - state.dragStart.x);
-  const h  = Math.abs(state.dragCurrent.y - state.dragStart.y);
-
-  if (w < 40 || h < 40) { toast('Región muy pequeña. Intenta de nuevo.'); return; }
-
-  // Map screen coords → video pixel coords
-  const vr   = vid.getBoundingClientRect();
-  const scaleX = vid.videoWidth  / vr.width;
-  const scaleY = vid.videoHeight / vr.height;
-  state.roi = {
-    x: Math.round((x1 - vr.left) * scaleX),
-    y: Math.round((y1 - vr.top)  * scaleY),
-    w: Math.round(w * scaleX),
-    h: Math.round(h * scaleY),
-    // screen coords for rendering
-    sx: x1, sy: y1, sw: w, sh: h,
+function finalRoi(canvas){
+  if(!S.ds||!S.dc)return;
+  const x1=Math.min(S.ds.x,S.dc.x),y1=Math.min(S.ds.y,S.dc.y);
+  const w=Math.abs(S.dc.x-S.ds.x),h=Math.abs(S.dc.y-S.ds.y);
+  if(w<40||h<40){toast('Región muy pequeña, intenta de nuevo');return}
+  const vid=document.getElementById('vid-roi');
+  const vr=vid.getBoundingClientRect();
+  const sx=vid.videoWidth/vr.width,sy=vid.videoHeight/vr.height;
+  S.roi={
+    x:Math.round((x1-vr.left)*sx),y:Math.round((y1-vr.top)*sy),
+    w:Math.round(w*sx),h:Math.round(h*sy),
+    sx:x1,sy:y1,sw:w,sh:h
   };
-
-  drawRoiSelection(canvas); // keep visible
-  const btn = document.getElementById('btn-confirm-cal');
-  btn.disabled = false;
-  btn.style.opacity = '1';
-  document.getElementById('cal-title').textContent = '¿Confirmar esta región?';
-  document.getElementById('cal-desc').textContent  = `${state.rows}×${state.cols} celdas detectadas`;
+  drawRoiSel(canvas);
+  document.getElementById('btn-roi-ok').disabled=false;
+  document.getElementById('roi-title').textContent='✓ Región marcada';
+  document.getElementById('roi-desc').textContent=`${S.rows}×${S.cols} celdas detectadas · Toca Siguiente`;
 }
 
-// ── Calibration ────────────────────────────────────────────
-function confirmCalibration() {
-  if (!state.roi) { toast('Primero selecciona una región.'); return; }
-
-  // Capture baseline frame
-  const vid  = document.getElementById('video');
-  const tmp  = document.createElement('canvas');
-  tmp.width  = vid.videoWidth;
-  tmp.height = vid.videoHeight;
-  const ctx  = tmp.getContext('2d');
-  ctx.drawImage(vid, 0, 0);
-
-  const { x, y, w, h } = state.roi;
-  state.baseline = ctx.getImageData(x, y, w, h);
-
-  initCells();
-  buildMiniGrid();
-  startDetection();
-  showScreen('detector');
-  toast('✓ Calibrado. Detección activa.');
+// ── STEP 2: TEACH EMPTY ────────────────────────────────────
+async function goToTeachEmpty(){
+  if(!S.roi){toast('Selecciona primero la región');return}
+  await attachStream('vid-empty');
+  showScreen('step-empty');
+  drawZoneHint('canvas-empty','vid-empty');
+  document.getElementById('btn-next-empty').disabled=true;
+  document.getElementById('status-empty').textContent='⏳ Esperando captura...';
+  document.getElementById('status-empty').className='prev-status wait';
+  document.getElementById('prev-empty').innerHTML='<span style="font-size:10px;padding:4px">Sin muestra</span>';
+  toast('Apunta a un espacio VACÍO del pallet y captura 🔴',3000);
 }
 
-function recalibrate() {
-  cancelAnimationFrame(state.animFrame);
-  state.isDetecting = false;
-  const vid2 = document.getElementById('video2');
-  vid2.srcObject = null;
-  showScreen('calibration');
-  const vid = document.getElementById('video');
-  vid.srcObject = state.stream;
-  vid.play();
-  initRoiCanvas();
-  state.roi = null;
-  const canvas = document.getElementById('roi-canvas');
-  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
-  document.getElementById('cal-title').textContent = 'Dibuja la región del pallet';
-  document.getElementById('cal-desc').textContent  = 'Arrastra con el dedo para marcar el área';
-  document.getElementById('btn-confirm-cal').disabled = true;
-  document.getElementById('btn-confirm-cal').style.opacity = '.4';
-}
-
-// ── Detection Loop ─────────────────────────────────────────
-function startDetection() {
-  const vid    = document.getElementById('video2');
-  vid.srcObject = state.stream;
-  vid.play();
-
-  const canvas = document.getElementById('detect-canvas');
-  canvas.width  = window.innerWidth;
-  canvas.height = window.innerHeight;
-  window.addEventListener('resize', () => {
-    canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-  });
-
-  state.isDetecting = true;
-  state.completedTs = null;
-  document.getElementById('complete-banner').classList.remove('show');
-
-  const offscreen = document.createElement('canvas');
-  offscreen.width  = state.roi.w;
-  offscreen.height = state.roi.h;
-  const offCtx = offscreen.getContext('2d');
-
-  function loop() {
-    if (!state.isDetecting) return;
-    state.animFrame = requestAnimationFrame(loop);
-
-    if (vid.readyState < 2) return;
-
-    // Capture current ROI
-    offCtx.drawImage(vid, state.roi.x, state.roi.y, state.roi.w, state.roi.h, 0, 0, state.roi.w, state.roi.h);
-    const current = offCtx.getImageData(0, 0, state.roi.w, state.roi.h);
-
-    // Detect each cell
-    const cw = state.roi.w / state.cols;
-    const ch = state.roi.h / state.rows;
-    const pad = Math.min(cw, ch) * 0.08;
-
-    for (let r = 0; r < state.rows; r++) {
-      for (let c = 0; c < state.cols; c++) {
-        const idx = r * state.cols + c;
-        const cx  = Math.round(c * cw + pad);
-        const cy  = Math.round(r * ch + pad);
-        const iw  = Math.round(cw - 2*pad);
-        const ih  = Math.round(ch - 2*pad);
-
-        let diffSum = 0;
-        const pixels = iw * ih;
-
-        for (let py = cy; py < cy+ih; py++) {
-          for (let px = cx; px < cx+iw; px++) {
-            const i = (py * state.roi.w + px) * 4;
-            const dr = Math.abs(current.data[i]   - state.baseline.data[i]);
-            const dg = Math.abs(current.data[i+1] - state.baseline.data[i+1]);
-            const db = Math.abs(current.data[i+2] - state.baseline.data[i+2]);
-            diffSum += (dr + dg + db) / 3;
-          }
-        }
-        const score = diffSum / (pixels * 255);
-        state.cells[idx] = score > state.threshold;
-      }
-    }
-
-    // Draw overlay on camera view
-    drawDetectOverlay(canvas, vid);
-    updateHUD();
-
-    // Complete check
-    if (isComplete() && !state.completedTs) {
-      state.completedTs = new Date();
-      triggerComplete();
-    }
+function drawZoneHint(canvasId,vidId){
+  const canvas=document.getElementById(canvasId);
+  const vid=document.getElementById(vidId);
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  function draw(){
+    const ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const{sx,sy,sw,sh}=S.roi;
+    ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(sx,sy,sw,sh);
+    ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=2;ctx.setLineDash([8,4]);
+    ctx.strokeRect(sx,sy,sw,sh);ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,255,255,.35)';ctx.font='11px Barlow Condensed,sans-serif';
+    ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('Zona del pallet',sx+sw/2,sy+6);
   }
+  draw();
+}
+
+// Capture the entire ROI area as sample
+function captureRoiSample(vidId){
+  const vid=document.getElementById(vidId);
+  const tmp=document.createElement('canvas');
+  tmp.width=S.roi.w;tmp.height=S.roi.h;
+  const ctx=tmp.getContext('2d');
+  ctx.drawImage(vid,S.roi.x,S.roi.y,S.roi.w,S.roi.h,0,0,S.roi.w,S.roi.h);
+  return{imgData:ctx.getImageData(0,0,S.roi.w,S.roi.h),thumb:tmp.toDataURL('image/jpeg',.75)};
+}
+
+function captureEmpty(){
+  const{imgData,thumb}=captureRoiSample('vid-empty');
+  S.sampleEmpty=imgData;
+  document.getElementById('prev-empty').innerHTML=`<img src="${thumb}">`;
+  document.getElementById('status-empty').textContent='✓ Muestra capturada';
+  document.getElementById('status-empty').className='prev-status ok';
+  document.getElementById('btn-next-empty').disabled=false;
+  toast('✓ Referencia VACÍO guardada');
+}
+
+// ── STEP 3: TEACH FULL ─────────────────────────────────────
+async function goToTeachFull(){
+  await attachStream('vid-full');
+  showScreen('step-full');
+  drawZoneHint('canvas-full','vid-full');
+  document.getElementById('btn-start-detect').disabled=true;
+  document.getElementById('status-full').textContent='⏳ Esperando captura...';
+  document.getElementById('status-full').className='prev-status wait';
+  document.getElementById('prev-full').innerHTML='<span style="font-size:10px;padding:4px">Sin muestra</span>';
+  toast('Coloca una pieza, apunta a ese espacio y captura 🟢',3000);
+}
+
+function captureFull(){
+  const{imgData,thumb}=captureRoiSample('vid-full');
+  S.sampleFull=imgData;
+  document.getElementById('prev-full').innerHTML=`<img src="${thumb}">`;
+  document.getElementById('status-full').textContent='✓ Muestra capturada';
+  document.getElementById('status-full').className='prev-status ok';
+  document.getElementById('btn-start-detect').disabled=false;
+  toast('✓ Referencia LLENO guardada');
+}
+
+function backToRoi(){showScreen('step-roi')}
+function backToEmpty(){showScreen('step-empty')}
+
+// ── STEP 4: DETECTION ──────────────────────────────────────
+async function startDetection(){
+  if(!S.sampleEmpty||!S.sampleFull){toast('Faltan muestras de calibración');return}
+  await attachStream('vid-detect');
+  const canvas=document.getElementById('canvas-detect');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  initCells();buildMiniGrid();
+  S.detecting=true;S.completedTs=null;
+  document.getElementById('complete-banner').classList.remove('show');
+  showScreen('step-detect');
+  toast('✓ Detección activa',2000);
+  S.offscreen=null;
   loop();
 }
 
-function drawDetectOverlay(canvas, vid) {
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if (!state.roi) return;
+// Per-cell pixel distance between two full-ROI ImageDatas
+function cellDist(imgA,imgB,row,col){
+  const cw=Math.floor(S.roi.w/S.cols),ch=Math.floor(S.roi.h/S.rows);
+  const pad=Math.floor(Math.min(cw,ch)*.07);
+  const ox=col*cw+pad,oy=row*ch+pad;
+  const iw=cw-2*pad,ih=ch-2*pad;
+  let diff=0,n=iw*ih;
+  for(let py=oy;py<oy+ih;py++){
+    for(let px=ox;px<ox+iw;px++){
+      const i=(py*S.roi.w+px)*4;
+      diff+=Math.abs(imgA.data[i]  -imgB.data[i])
+           +Math.abs(imgA.data[i+1]-imgB.data[i+1])
+           +Math.abs(imgA.data[i+2]-imgB.data[i+2]);
+    }
+  }
+  return diff/(n*3*255);
+}
 
-  const vr = vid.getBoundingClientRect();
-  const sx = state.roi.sx, sy = state.roi.sy;
-  const sw = state.roi.sw, sh = state.roi.sh;
-  const cw = sw / state.cols, ch = sh / state.rows;
+function loop(){
+  if(!S.detecting)return;
+  S.animFrame=requestAnimationFrame(loop);
+  const vid=document.getElementById('vid-detect');
+  if(vid.readyState<2)return;
 
-  for (let r = 0; r < state.rows; r++) {
-    for (let c = 0; c < state.cols; c++) {
-      const idx  = r * state.cols + c;
-      const full = state.cells[idx];
-      const cx   = sx + c * cw;
-      const cy   = sy + r * ch;
+  if(!S.offscreen){S.offscreen=document.createElement('canvas');S.offscreen.width=S.roi.w;S.offscreen.height=S.roi.h}
+  const oct=S.offscreen.getContext('2d');
+  oct.drawImage(vid,S.roi.x,S.roi.y,S.roi.w,S.roi.h,0,0,S.roi.w,S.roi.h);
+  const cur=oct.getImageData(0,0,S.roi.w,S.roi.h);
 
-      ctx.fillStyle   = full ? 'rgba(34,197,94,.22)' : 'rgba(239,68,68,.18)';
-      ctx.strokeStyle = full ? '#22c55e' : '#ef4444';
-      ctx.lineWidth   = 2;
-      ctx.fillRect(cx, cy, cw, ch);
-      ctx.strokeRect(cx+1, cy+1, cw-2, ch-2);
-
-      // Icon
-      ctx.fillStyle = full ? '#22c55e' : '#ef4444';
-      ctx.font      = `bold ${Math.min(cw,ch)*0.4}px Barlow Condensed, sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(full ? '✓' : '○', cx + cw/2, cy + ch/2);
-
-      // Cell number
-      ctx.font      = `${Math.min(cw,ch)*0.18}px monospace`;
-      ctx.fillStyle = 'rgba(255,255,255,.5)';
-      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText(idx+1, cx+5, cy+4);
+  let totalDiff=0;
+  for(let r=0;r<S.rows;r++){
+    for(let c=0;c<S.cols;c++){
+      const idx=r*S.cols+c;
+      const dEmpty=cellDist(cur,S.sampleEmpty,r,c); // big  → different from empty → likely full
+      const dFull =cellDist(cur,S.sampleFull, r,c); // small → similar to full  → likely full
+      // Cell is FULL when it's closer to the full sample than to the empty sample
+      S.cells[idx]=(dFull<dEmpty)&&(dFull<S.threshold);
+      totalDiff+=dFull;
     }
   }
 
-  // ROI border
-  ctx.strokeStyle = '#facc15';
-  ctx.lineWidth   = 3;
-  ctx.setLineDash([10,5]);
-  ctx.strokeRect(sx, sy, sw, sh);
-  ctx.setLineDash([]);
+  drawOverlay(cur);
+  updateHUD(totalDiff/totalCells());
+  if(isComplete()&&!S.completedTs){S.completedTs=new Date();triggerComplete()}
 }
 
-function updateHUD() {
-  const filled = filledCount();
-  const total  = totalCells();
-  document.getElementById('hud-filled').textContent = `${filled} / ${total}`;
-  const statusEl = document.getElementById('hud-status');
-  if (filled === 0) {
-    statusEl.textContent = 'VACÍO'; statusEl.className = 'hud-val red';
-  } else if (filled === total) {
-    statusEl.textContent = 'COMPLETO'; statusEl.className = 'hud-val green';
-  } else {
-    statusEl.textContent = 'EN CURSO'; statusEl.className = 'hud-val cyan';
+function drawOverlay(){
+  const canvas=document.getElementById('canvas-detect');
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const{sx,sy,sw,sh}=S.roi;
+  const cw=sw/S.cols,ch=sh/S.rows;
+  for(let r=0;r<S.rows;r++){
+    for(let c=0;c<S.cols;c++){
+      const idx=r*S.cols+c,full=S.cells[idx];
+      const cx=sx+c*cw,cy=sy+r*ch;
+      ctx.fillStyle=full?'rgba(34,197,94,.28)':'rgba(239,68,68,.2)';ctx.fillRect(cx,cy,cw,ch);
+      ctx.strokeStyle=full?'#22c55e':'#ef4444';ctx.lineWidth=2.5;ctx.strokeRect(cx+1,cy+1,cw-2,ch-2);
+      ctx.fillStyle=full?'#22c55e':'#ef4444';
+      ctx.font=`bold ${Math.min(cw,ch)*.36}px Barlow Condensed,sans-serif`;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(full?'✓':'○',cx+cw/2,cy+ch/2);
+      ctx.font=`${Math.min(cw,ch)*.15}px Share Tech Mono,monospace`;
+      ctx.fillStyle='rgba(255,255,255,.4)';ctx.textAlign='left';ctx.textBaseline='top';
+      ctx.fillText(idx+1,cx+4,cy+4);
+    }
   }
+  ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.setLineDash([10,5]);
+  ctx.strokeRect(sx,sy,sw,sh);ctx.setLineDash([]);
+}
 
-  // Mini grid
-  const cells = document.querySelectorAll('#mini-grid .mini-cell');
-  cells.forEach((el, i) => {
-    el.className = 'mini-cell ' + (state.cells[i] ? 'full' : 'empty');
-    el.textContent = state.cells[i] ? '✓' : '○';
+function updateHUD(avgDiff){
+  const f=filledCount(),t=totalCells();
+  document.getElementById('hud-filled').textContent=`${f} / ${t}`;
+  const st=document.getElementById('hud-status');
+  if(f===0){st.textContent='VACÍO';st.className='hud-val red'}
+  else if(f===t){st.textContent='COMPLETO';st.className='hud-val green'}
+  else{st.textContent='EN CURSO';st.className='hud-val cyan'}
+  document.querySelectorAll('#mini-grid .mini-cell').forEach((el,i)=>{
+    el.className='mini-cell '+(S.cells[i]?'full':'empty');el.textContent=S.cells[i]?'✓':'○';
   });
+  const pct=Math.max(0,Math.min(100,Math.round((1-avgDiff/S.threshold)*100)));
+  const fill=document.getElementById('conf-fill');
+  fill.style.width=pct+'%';fill.style.background=pct>60?'var(--green)':pct>30?'var(--yellow)':'var(--red)';
+  document.getElementById('conf-score').textContent=`dist:${avgDiff.toFixed(3)}`;
 }
 
-function buildMiniGrid() {
-  const grid = document.getElementById('mini-grid');
-  grid.style.gridTemplateColumns = `repeat(${state.cols},1fr)`;
-  grid.innerHTML = '';
-  for (let i = 0; i < state.rows * state.cols; i++) {
-    const d = document.createElement('div');
-    d.className = 'mini-cell empty';
-    d.textContent = '○';
-    grid.appendChild(d);
-  }
+function buildMiniGrid(){
+  const g=document.getElementById('mini-grid');
+  g.style.gridTemplateColumns=`repeat(${S.cols},1fr)`;g.innerHTML='';
+  for(let i=0;i<S.rows*S.cols;i++){const d=document.createElement('div');d.className='mini-cell empty';d.textContent='○';g.appendChild(d)}
 }
 
 // ── Complete ───────────────────────────────────────────────
-function triggerComplete() {
-  state.completed++;
-  document.getElementById('cfg-completed').textContent = state.completed;
-  document.getElementById('complete-time').textContent =
-    `Completado a las ${timeStr()} · Pallet #${state.completed}`;
+function triggerComplete(){
+  S.completed++;
+  document.getElementById('cfg-done').textContent=S.completed;
+  document.getElementById('c-time').textContent=`Completado ${timeStr()} · Pallet #${S.completed}`;
   document.getElementById('complete-banner').classList.add('show');
-
-  // Add to history
-  state.history.unshift({ time: timeStr(), num: state.completed });
-  renderHistory();
-
-  // Vibrate if supported
-  if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
+  S.history.unshift({time:timeStr(),num:S.completed});renderHistory();
+  if('vibrate'in navigator)navigator.vibrate([200,100,200]);
 }
 
-function renderHistory() {
-  const list = document.getElementById('history-list');
-  if (state.history.length === 0) {
-    list.innerHTML = '<div style="color:var(--muted);font-size:13px;font-family:monospace;">Sin registros aún.</div>';
-    return;
-  }
-  list.innerHTML = state.history.slice(0,10).map(h =>
-    `<div class="hist-item">
-      <div class="hist-dot"></div>
-      <div class="hist-label">Pallet #${h.num} completado</div>
-      <div class="hist-time">${h.time}</div>
-    </div>`
-  ).join('');
-}
-
-// ── Reset & Navigation ─────────────────────────────────────
-function resetDetector() {
-  initCells();
-  buildMiniGrid();
-  state.completedTs = null;
-  state.baseline    = null;
+function resetDetector(){
+  initCells();buildMiniGrid();S.completedTs=null;S.offscreen=null;
   document.getElementById('complete-banner').classList.remove('show');
-  // Re-capture baseline
-  captureBaseline();
-  toast('↺ Pallet reseteado. Baseline recapturada.');
+  toast('↺ Listo para el siguiente pallet');
 }
 
-function captureBaseline() {
-  const vid = document.getElementById('video2');
-  if (vid.readyState < 2 || !state.roi) return;
-  const tmp = document.createElement('canvas');
-  tmp.width = state.roi.w; tmp.height = state.roi.h;
-  const ctx = tmp.getContext('2d');
-  ctx.drawImage(vid, state.roi.x, state.roi.y, state.roi.w, state.roi.h, 0, 0, state.roi.w, state.roi.h);
-  state.baseline = ctx.getImageData(0, 0, state.roi.w, state.roi.h);
+function renderHistory(){
+  const l=document.getElementById('history-list');
+  if(!S.history.length){l.innerHTML='<div style="color:var(--muted);font-size:13px;font-family:monospace">Sin registros.</div>';return}
+  l.innerHTML=S.history.slice(0,10).map(h=>`<div class="hist-item"><div class="hist-dot"></div><div class="hist-lbl">Pallet #${h.num}</div><div class="hist-time">${h.time}</div></div>`).join('');
 }
 
-function goHome() {
-  cancelAnimationFrame(state.animFrame);
-  state.isDetecting = false;
-  if (state.stream) state.stream.getTracks().forEach(t => t.stop());
-  state.stream = null;
+function goHome(){
+  cancelAnimationFrame(S.animFrame);S.detecting=false;
+  if(S.stream)S.stream.getTracks().forEach(t=>t.stop());S.stream=null;
   showScreen('home');
 }
 
-function takeSnapshot() {
-  const vid    = document.getElementById('video2');
-  const canvas = document.getElementById('detect-canvas');
-  const tmp    = document.createElement('canvas');
-  tmp.width    = vid.videoWidth;
-  tmp.height   = vid.videoHeight;
-  const ctx    = tmp.getContext('2d');
-  ctx.drawImage(vid, 0, 0);
-  // Overlay
-  ctx.drawImage(canvas, 0, 0, vid.videoWidth, vid.videoHeight);
-  const link   = document.createElement('a');
-  link.download = `pallet_${timeStr().replace(/:/g,'')}.png`;
-  link.href    = tmp.toDataURL('image/png');
-  link.click();
+function takeSnap(){
+  const vid=document.getElementById('vid-detect');
+  const ov=document.getElementById('canvas-detect');
+  const tmp=document.createElement('canvas');
+  tmp.width=vid.videoWidth;tmp.height=vid.videoHeight;
+  const ctx=tmp.getContext('2d');
+  ctx.drawImage(vid,0,0);ctx.drawImage(ov,0,0,vid.videoWidth,vid.videoHeight);
+  const a=document.createElement('a');a.download=`pallet_${timeStr().replace(/:/g,'')}.png`;a.href=tmp.toDataURL('image/png');a.click();
   toast('📷 Captura guardada');
 }
 
-// ── Init ───────────────────────────────────────────────────
-initCells();
-buildMiniGrid();
-renderHistory();
+initCells();buildMiniGrid();renderHistory();
 </script>
 </body>
 </html>
